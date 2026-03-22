@@ -1,0 +1,14 @@
+add
+gg
+10
+1
+2
+2
+2
+2
+2
+2
+1
+fhhh
+show
+help

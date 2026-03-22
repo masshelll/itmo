@@ -1,3 +1,7 @@
+package utility;
+
+import java.time.LocalDateTime;
+
 public class Route implements Comparable<Route>{
     private long id; //Значение поля должно быть больше 0, Значение этого поля должно быть уникальным, Значение этого поля должно генерироваться автоматически
     private String name; //Поле не может быть null, Строка не может быть пустой
@@ -7,8 +11,18 @@ public class Route implements Comparable<Route>{
     private Address to; //Поле не может быть null
     private long distance;//Значение поля должно быть больше 1
 
-    public Route(long distance) {
+    public Route(long id, String name, Coordinates coordinates, LocalDateTime creationDate, Location from, Address to, long distance) {
+        this.id = id;
+        this.name = name;
+        this.coordinates = coordinates;
+        this.creationDate = creationDate;
+        this.from = from;
+        this.to = to;
         this.distance = distance;
+    }
+
+    public Route() {
+
     }
 
     public void setId(long id) {
@@ -33,7 +47,6 @@ public class Route implements Comparable<Route>{
     }
     
     public void setFrom(Location from) {
-        if (to == null) throw new IllegalArgumentException("from не может быть null");
         this.from = from;
     }
 
@@ -47,10 +60,22 @@ public class Route implements Comparable<Route>{
         this.distance = distance;
     }
 
-    long getId() {
+    public long getId() {
         return id;
     }
 
+    @Override
+    public String toString() {
+        return "Route{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", coordinates=" + coordinates +
+                ", creationDate=" + creationDate +
+                ", from=" + from +
+                ", to=" + to +
+                ", distance=" + distance +
+                '}';
+    }
 
     @Override
     public int compareTo(Route other) {
@@ -62,4 +87,11 @@ public class Route implements Comparable<Route>{
         return result;
     }
 
+    public Coordinates getCoordinates() {
+        return coordinates;
+    }
+
+    public long getDistance() {
+        return distance;
+    }
 }
