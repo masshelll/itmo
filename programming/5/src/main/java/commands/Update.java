@@ -2,6 +2,7 @@ package commands;
 
 import managers.CollectionManager;
 import managers.ConsoleManager;
+import managers.PrintManager;
 import utility.Address;
 import utility.Coordinates;
 import utility.Location;
@@ -12,8 +13,8 @@ import java.time.LocalDateTime;
 public class Update extends AbstractCommand{
     private final CollectionManager collectionManager;
     private final ConsoleManager consoleManager;
-    public Update(CollectionManager collectionManager, ConsoleManager consoleManager) {
-        super("update", "Обновить значение элемента коллекции, id которого равен заданному");
+    public Update(CollectionManager collectionManager, ConsoleManager consoleManager, PrintManager printer) {
+        super("update", "Обновить значение элемента коллекции, id которого равен заданному", printer);
         this.collectionManager = collectionManager;
         this.consoleManager = consoleManager;
     }
@@ -21,7 +22,8 @@ public class Update extends AbstractCommand{
     @Override
     public boolean execute(String argument) {
         if (argument.isEmpty()) {
-            System.out.println("Ошибка: Вы не ввели ID");
+            printer.println
+("Ошибка: Вы не ввели ID");
             return false;
         }
 
@@ -29,11 +31,13 @@ public class Update extends AbstractCommand{
             long id = Long.parseLong(argument);
 
             if (collectionManager.getById(id) == null) {
-                System.out.println("Ошибка: Маршрут с ID " + id + " не найден!");
+                printer.println
+("Ошибка: Маршрут с ID " + id + " не найден!");
                 return false;
             }
 
-            System.out.println("Маршрут найден. Введите новые данные:");
+            printer.println
+("Маршрут найден. Введите новые данные:");
 
             String name = consoleManager.askName();
             Coordinates coordinates = consoleManager.askCoordinates();
@@ -52,11 +56,13 @@ public class Update extends AbstractCommand{
             );
 
             collectionManager.update(id, newRoute);
-            System.out.println("Маршрут успешно обновлен!");
+            printer.println
+("Маршрут успешно обновлен!");
             return true;
 
         } catch (NumberFormatException e) {
-            System.out.println("Ошибка: ID должен быть числом");
+            printer.println
+("Ошибка: ID должен быть числом");
             return false;
         }
     }

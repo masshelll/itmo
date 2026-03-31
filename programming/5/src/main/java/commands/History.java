@@ -1,13 +1,14 @@
 package commands;
 
 import managers.CommandManager;
+import managers.PrintManager;
 
 import java.util.List;
 
 public class History extends AbstractCommand{
     private final CommandManager commandManager;
-    public History(CommandManager commandManager) {
-        super("history", "Вывести последние 15 команд (без аргументов)");
+    public History(CommandManager commandManager, PrintManager printer) {
+        super("history", "Вывести последние 15 команд (без аргументов)", printer);
         this.commandManager = commandManager;
     }
 
@@ -16,14 +17,17 @@ public class History extends AbstractCommand{
         List<String> history = commandManager.getCommandHistory();
 
         if (history.isEmpty()) {
-            System.out.println("История команд пуста. Вы еще ничего не вводили.");
+            printer.println
+("История команд пуста. Вы еще ничего не вводили.");
             return true;
         }
 
-        System.out.println("Последние использованные команды:");
+        printer.println
+("Последние использованные команды:");
 
         for (int i = 0; i < history.size(); i++) {
-            System.out.println((i + 1) + ". " + history.get(i));
+            printer.println
+((i + 1) + ". " + history.get(i));
         }
 
         return true;

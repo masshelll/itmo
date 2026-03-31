@@ -4378,7 +4378,14 @@ true posixrules
       <AccessMethodId>2</AccessMethodId>
       <OwnerName>1</OwnerName>
     </table>
-    <column id="292" parent="281" name="id">
+    <view id="292" parent="272" name="v_perspn_public_info">
+      <DetailsLevel>3</DetailsLevel>
+      <ObjectId>16698</ObjectId>
+      <SourceTextLength>41</SourceTextLength>
+      <StateNumber>849</StateNumber>
+      <OwnerName>1</OwnerName>
+    </view>
+    <column id="293" parent="281" name="id">
       <DefaultExpression>nextval(&apos;country_id_seq&apos;::regclass)</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>1</Position>
@@ -4387,20 +4394,20 @@ true posixrules
       <SequenceId>16585</SequenceId>
       <TypeId>23</TypeId>
     </column>
-    <column id="293" parent="281" name="name">
+    <column id="294" parent="281" name="name">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StateNumber>823</StateNumber>
       <StoredType>varchar(255)|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="294" parent="281" name="description">
+    <column id="295" parent="281" name="description">
       <Position>3</Position>
       <StateNumber>823</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <index id="295" parent="281" name="country_pkey">
+    <index id="296" parent="281" name="country_pkey">
       <ColNames>id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>16594</ObjectId>
@@ -4409,14 +4416,14 @@ true posixrules
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <key id="296" parent="281" name="country_pkey">
+    <key id="297" parent="281" name="country_pkey">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>16595</ObjectId>
       <Primary>1</Primary>
       <StateNumber>823</StateNumber>
       <UnderlyingIndexId>16594</UnderlyingIndexId>
     </key>
-    <column id="297" parent="282" name="id">
+    <column id="298" parent="282" name="id">
       <DefaultExpression>nextval(&apos;crime_id_seq&apos;::regclass)</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>1</Position>
@@ -4425,14 +4432,14 @@ true posixrules
       <SequenceId>16566</SequenceId>
       <TypeId>23</TypeId>
     </column>
-    <column id="298" parent="282" name="name">
+    <column id="299" parent="282" name="name">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StateNumber>821</StateNumber>
       <StoredType>varchar(255)|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <index id="299" parent="282" name="crime_pkey">
+    <index id="300" parent="282" name="crime_pkey">
       <ColNames>id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>16573</ObjectId>
@@ -4441,14 +4448,14 @@ true posixrules
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <key id="300" parent="282" name="crime_pkey">
+    <key id="301" parent="282" name="crime_pkey">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>16574</ObjectId>
       <Primary>1</Primary>
       <StateNumber>821</StateNumber>
       <UnderlyingIndexId>16573</UnderlyingIndexId>
     </key>
-    <column id="301" parent="283" name="id">
+    <column id="302" parent="283" name="id">
       <DefaultExpression>nextval(&apos;department_id_seq&apos;::regclass)</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>1</Position>
@@ -4457,14 +4464,14 @@ true posixrules
       <SequenceId>16546</SequenceId>
       <TypeId>23</TypeId>
     </column>
-    <column id="302" parent="283" name="name">
+    <column id="303" parent="283" name="name">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StateNumber>819</StateNumber>
       <StoredType>varchar(255)|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <index id="303" parent="283" name="department_pkey">
+    <index id="304" parent="283" name="department_pkey">
       <ColNames>id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>16553</ObjectId>
@@ -4473,14 +4480,14 @@ true posixrules
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <key id="304" parent="283" name="department_pkey">
+    <key id="305" parent="283" name="department_pkey">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>16554</ObjectId>
       <Primary>1</Primary>
       <StateNumber>819</StateNumber>
       <UnderlyingIndexId>16553</UnderlyingIndexId>
     </key>
-    <column id="305" parent="284" name="id">
+    <column id="306" parent="284" name="id">
       <DefaultExpression>nextval(&apos;doctrine_id_seq&apos;::regclass)</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>1</Position>
@@ -4489,20 +4496,20 @@ true posixrules
       <SequenceId>16596</SequenceId>
       <TypeId>23</TypeId>
     </column>
-    <column id="306" parent="284" name="name">
+    <column id="307" parent="284" name="name">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StateNumber>824</StateNumber>
       <StoredType>varchar(255)|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="307" parent="284" name="description">
+    <column id="308" parent="284" name="description">
       <Position>3</Position>
       <StateNumber>824</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <index id="308" parent="284" name="doctrine_pkey">
+    <index id="309" parent="284" name="doctrine_pkey">
       <ColNames>id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>16605</ObjectId>
@@ -4511,14 +4518,14 @@ true posixrules
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <key id="309" parent="284" name="doctrine_pkey">
+    <key id="310" parent="284" name="doctrine_pkey">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>16606</ObjectId>
       <Primary>1</Primary>
       <StateNumber>824</StateNumber>
       <UnderlyingIndexId>16605</UnderlyingIndexId>
     </key>
-    <column id="310" parent="285" name="id">
+    <column id="311" parent="285" name="id">
       <DefaultExpression>nextval(&apos;event_id_seq&apos;::regclass)</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>1</Position>
@@ -4527,21 +4534,21 @@ true posixrules
       <SequenceId>16575</SequenceId>
       <TypeId>23</TypeId>
     </column>
-    <column id="311" parent="285" name="name">
+    <column id="312" parent="285" name="name">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StateNumber>822</StateNumber>
       <StoredType>varchar(255)|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="312" parent="285" name="date">
+    <column id="313" parent="285" name="date">
       <NotNull>1</NotNull>
       <Position>3</Position>
       <StateNumber>822</StateNumber>
       <StoredType>timestamp|0s</StoredType>
       <TypeId>1114</TypeId>
     </column>
-    <index id="313" parent="285" name="event_pkey">
+    <index id="314" parent="285" name="event_pkey">
       <ColNames>id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>16583</ObjectId>
@@ -4550,28 +4557,28 @@ true posixrules
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <key id="314" parent="285" name="event_pkey">
+    <key id="315" parent="285" name="event_pkey">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>16584</ObjectId>
       <Primary>1</Primary>
       <StateNumber>822</StateNumber>
       <UnderlyingIndexId>16583</UnderlyingIndexId>
     </key>
-    <column id="315" parent="286" name="ideological_person_id">
+    <column id="316" parent="286" name="ideological_person_id">
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StateNumber>829</StateNumber>
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <column id="316" parent="286" name="doctrine_id">
+    <column id="317" parent="286" name="doctrine_id">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StateNumber>829</StateNumber>
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <foreign-key id="317" parent="286" name="fk_id_person">
+    <foreign-key id="318" parent="286" name="fk_id_person">
       <ColNames>ideological_person_id</ColNames>
       <ObjectId>16687</ObjectId>
       <OnDelete>cascade</OnDelete>
@@ -4579,7 +4586,7 @@ true posixrules
       <RefKeyColPositions>1</RefKeyColPositions>
       <RefTableId>16629</RefTableId>
     </foreign-key>
-    <foreign-key id="318" parent="286" name="fk_id_doctrine">
+    <foreign-key id="319" parent="286" name="fk_id_doctrine">
       <ColNames>doctrine_id</ColNames>
       <ObjectId>16692</ObjectId>
       <OnDelete>cascade</OnDelete>
@@ -4587,7 +4594,7 @@ true posixrules
       <RefKeyColPositions>1</RefKeyColPositions>
       <RefTableId>16597</RefTableId>
     </foreign-key>
-    <index id="319" parent="286" name="ideological_doctrine_pkey">
+    <index id="320" parent="286" name="ideological_doctrine_pkey">
       <ColNames>ideological_person_id
 doctrine_id</ColNames>
       <NameSurrogate>1</NameSurrogate>
@@ -4597,14 +4604,14 @@ doctrine_id</ColNames>
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <key id="320" parent="286" name="ideological_doctrine_pkey">
+    <key id="321" parent="286" name="ideological_doctrine_pkey">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>16686</ObjectId>
       <Primary>1</Primary>
       <StateNumber>829</StateNumber>
       <UnderlyingIndexId>16685</UnderlyingIndexId>
     </key>
-    <column id="321" parent="287" name="id">
+    <column id="322" parent="287" name="id">
       <DefaultExpression>nextval(&apos;ideological_person_id_seq&apos;::regclass)</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>1</Position>
@@ -4613,47 +4620,47 @@ doctrine_id</ColNames>
       <SequenceId>16628</SequenceId>
       <TypeId>23</TypeId>
     </column>
-    <column id="322" parent="287" name="name">
+    <column id="323" parent="287" name="name">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StateNumber>826</StateNumber>
       <StoredType>varchar(255)|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="323" parent="287" name="role">
+    <column id="324" parent="287" name="role">
       <NotNull>1</NotNull>
       <Position>3</Position>
       <StateNumber>826</StateNumber>
       <StoredType>varchar(255)|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="324" parent="287" name="is_alive">
+    <column id="325" parent="287" name="is_alive">
       <DefaultExpression>true</DefaultExpression>
       <Position>4</Position>
       <StateNumber>826</StateNumber>
       <StoredType>boolean|0s</StoredType>
       <TypeId>16</TypeId>
     </column>
-    <column id="325" parent="287" name="voice">
+    <column id="326" parent="287" name="voice">
       <Position>5</Position>
       <StateNumber>826</StateNumber>
       <StoredType>varchar(255)|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="326" parent="287" name="country_id">
+    <column id="327" parent="287" name="country_id">
       <Position>6</Position>
       <StateNumber>826</StateNumber>
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <foreign-key id="327" parent="287" name="fk_ideological_country">
+    <foreign-key id="328" parent="287" name="fk_ideological_country">
       <ColNames>country_id</ColNames>
       <ObjectId>16641</ObjectId>
       <StateNumber>826</StateNumber>
       <RefKeyColPositions>1</RefKeyColPositions>
       <RefTableId>16586</RefTableId>
     </foreign-key>
-    <index id="328" parent="287" name="ideological_person_pkey">
+    <index id="329" parent="287" name="ideological_person_pkey">
       <ColNames>id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>16639</ObjectId>
@@ -4662,14 +4669,14 @@ doctrine_id</ColNames>
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <key id="329" parent="287" name="ideological_person_pkey">
+    <key id="330" parent="287" name="ideological_person_pkey">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>16640</ObjectId>
       <Primary>1</Primary>
       <StateNumber>826</StateNumber>
       <UnderlyingIndexId>16639</UnderlyingIndexId>
     </key>
-    <column id="330" parent="288" name="id">
+    <column id="331" parent="288" name="id">
       <DefaultExpression>nextval(&apos;party_id_seq&apos;::regclass)</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>1</Position>
@@ -4678,20 +4685,20 @@ doctrine_id</ColNames>
       <SequenceId>16555</SequenceId>
       <TypeId>23</TypeId>
     </column>
-    <column id="331" parent="288" name="type">
+    <column id="332" parent="288" name="type">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StateNumber>820</StateNumber>
       <StoredType>varchar(255)|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="332" parent="288" name="description">
+    <column id="333" parent="288" name="description">
       <Position>3</Position>
       <StateNumber>820</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <index id="333" parent="288" name="party_pkey">
+    <index id="334" parent="288" name="party_pkey">
       <ColNames>id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>16564</ObjectId>
@@ -4700,14 +4707,14 @@ doctrine_id</ColNames>
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <key id="334" parent="288" name="party_pkey">
+    <key id="335" parent="288" name="party_pkey">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>16565</ObjectId>
       <Primary>1</Primary>
       <StateNumber>820</StateNumber>
       <UnderlyingIndexId>16564</UnderlyingIndexId>
     </key>
-    <column id="335" parent="289" name="id">
+    <column id="336" parent="289" name="id">
       <DefaultExpression>nextval(&apos;person_id_seq&apos;::regclass)</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>1</Position>
@@ -4716,70 +4723,70 @@ doctrine_id</ColNames>
       <SequenceId>16607</SequenceId>
       <TypeId>23</TypeId>
     </column>
-    <column id="336" parent="289" name="name">
+    <column id="337" parent="289" name="name">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StateNumber>825</StateNumber>
       <StoredType>varchar(255)|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="337" parent="289" name="gender">
+    <column id="338" parent="289" name="gender">
       <Position>3</Position>
       <StateNumber>825</StateNumber>
       <StoredType>varchar(30)|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="338" parent="289" name="job_title">
+    <column id="339" parent="289" name="job_title">
       <Position>4</Position>
       <StateNumber>825</StateNumber>
       <StoredType>varchar(255)|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="339" parent="289" name="appearance">
+    <column id="340" parent="289" name="appearance">
       <Position>5</Position>
       <StateNumber>825</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <column id="340" parent="289" name="clothes">
+    <column id="341" parent="289" name="clothes">
       <Position>6</Position>
       <StateNumber>825</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <column id="341" parent="289" name="qualities">
+    <column id="342" parent="289" name="qualities">
       <Position>7</Position>
       <StateNumber>825</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <column id="342" parent="289" name="department_id">
+    <column id="343" parent="289" name="department_id">
       <Position>8</Position>
       <StateNumber>825</StateNumber>
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <column id="343" parent="289" name="party_id">
+    <column id="344" parent="289" name="party_id">
       <Position>9</Position>
       <StateNumber>825</StateNumber>
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <foreign-key id="344" parent="289" name="fk_person_department">
+    <foreign-key id="345" parent="289" name="fk_person_department">
       <ColNames>department_id</ColNames>
       <ObjectId>16618</ObjectId>
       <StateNumber>825</StateNumber>
       <RefKeyColPositions>1</RefKeyColPositions>
       <RefTableId>16547</RefTableId>
     </foreign-key>
-    <foreign-key id="345" parent="289" name="fk_person_party">
+    <foreign-key id="346" parent="289" name="fk_person_party">
       <ColNames>party_id</ColNames>
       <ObjectId>16623</ObjectId>
       <StateNumber>825</StateNumber>
       <RefKeyColPositions>1</RefKeyColPositions>
       <RefTableId>16556</RefTableId>
     </foreign-key>
-    <index id="346" parent="289" name="person_pkey">
+    <index id="347" parent="289" name="person_pkey">
       <ColNames>id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>16616</ObjectId>
@@ -4788,28 +4795,28 @@ doctrine_id</ColNames>
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <key id="347" parent="289" name="person_pkey">
+    <key id="348" parent="289" name="person_pkey">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>16617</ObjectId>
       <Primary>1</Primary>
       <StateNumber>825</StateNumber>
       <UnderlyingIndexId>16616</UnderlyingIndexId>
     </key>
-    <column id="348" parent="290" name="person_id">
+    <column id="349" parent="290" name="person_id">
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StateNumber>827</StateNumber>
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <column id="349" parent="290" name="crime_id">
+    <column id="350" parent="290" name="crime_id">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StateNumber>827</StateNumber>
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <foreign-key id="350" parent="290" name="fk_pc_person">
+    <foreign-key id="351" parent="290" name="fk_pc_person">
       <ColNames>person_id</ColNames>
       <ObjectId>16653</ObjectId>
       <OnDelete>cascade</OnDelete>
@@ -4817,7 +4824,7 @@ doctrine_id</ColNames>
       <RefKeyColPositions>1</RefKeyColPositions>
       <RefTableId>16608</RefTableId>
     </foreign-key>
-    <foreign-key id="351" parent="290" name="fk_pc_crime">
+    <foreign-key id="352" parent="290" name="fk_pc_crime">
       <ColNames>crime_id</ColNames>
       <ObjectId>16658</ObjectId>
       <OnDelete>cascade</OnDelete>
@@ -4825,7 +4832,7 @@ doctrine_id</ColNames>
       <RefKeyColPositions>1</RefKeyColPositions>
       <RefTableId>16567</RefTableId>
     </foreign-key>
-    <index id="352" parent="290" name="person_crime_pkey">
+    <index id="353" parent="290" name="person_crime_pkey">
       <ColNames>person_id
 crime_id</ColNames>
       <NameSurrogate>1</NameSurrogate>
@@ -4835,28 +4842,28 @@ crime_id</ColNames>
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <key id="353" parent="290" name="person_crime_pkey">
+    <key id="354" parent="290" name="person_crime_pkey">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>16652</ObjectId>
       <Primary>1</Primary>
       <StateNumber>827</StateNumber>
       <UnderlyingIndexId>16651</UnderlyingIndexId>
     </key>
-    <column id="354" parent="291" name="person_id">
+    <column id="355" parent="291" name="person_id">
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StateNumber>828</StateNumber>
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <column id="355" parent="291" name="event_id">
+    <column id="356" parent="291" name="event_id">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StateNumber>828</StateNumber>
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <foreign-key id="356" parent="291" name="fk_pe_person">
+    <foreign-key id="357" parent="291" name="fk_pe_person">
       <ColNames>person_id</ColNames>
       <ObjectId>16670</ObjectId>
       <OnDelete>cascade</OnDelete>
@@ -4864,7 +4871,7 @@ crime_id</ColNames>
       <RefKeyColPositions>1</RefKeyColPositions>
       <RefTableId>16608</RefTableId>
     </foreign-key>
-    <foreign-key id="357" parent="291" name="fk_pe_event">
+    <foreign-key id="358" parent="291" name="fk_pe_event">
       <ColNames>event_id</ColNames>
       <ObjectId>16675</ObjectId>
       <OnDelete>cascade</OnDelete>
@@ -4872,7 +4879,7 @@ crime_id</ColNames>
       <RefKeyColPositions>1</RefKeyColPositions>
       <RefTableId>16576</RefTableId>
     </foreign-key>
-    <index id="358" parent="291" name="person_event_pkey">
+    <index id="359" parent="291" name="person_event_pkey">
       <ColNames>person_id
 event_id</ColNames>
       <NameSurrogate>1</NameSurrogate>
@@ -4882,12 +4889,22 @@ event_id</ColNames>
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <key id="359" parent="291" name="person_event_pkey">
+    <key id="360" parent="291" name="person_event_pkey">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>16669</ObjectId>
       <Primary>1</Primary>
       <StateNumber>828</StateNumber>
       <UnderlyingIndexId>16668</UnderlyingIndexId>
     </key>
+    <column id="361" parent="292" name="name">
+      <Position>1</Position>
+      <StateNumber>849</StateNumber>
+      <StoredType>varchar(255)|0s</StoredType>
+    </column>
+    <column id="362" parent="292" name="job_title">
+      <Position>2</Position>
+      <StateNumber>849</StateNumber>
+      <StoredType>varchar(255)|0s</StoredType>
+    </column>
   </database-model>
 </dataSource>

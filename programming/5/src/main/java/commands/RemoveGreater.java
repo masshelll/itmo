@@ -2,16 +2,18 @@ package commands;
 
 import managers.CollectionManager;
 import managers.ConsoleManager;
+import managers.PrintManager;
 import utility.Address;
 import utility.Coordinates;
 import utility.Location;
 import utility.Route;
 
-public class RemoveGreater extends AbstractCommand{
+public class RemoveGreater extends AbstractCommand {
     private final CollectionManager collectionManager;
     private final ConsoleManager consoleManager;
-    public RemoveGreater(CollectionManager collectionManager, ConsoleManager consoleManager) {
-        super("remove_greater", "Удалить из коллекции все элементы, превышающие заданный");
+
+    public RemoveGreater(CollectionManager collectionManager, ConsoleManager consoleManager, PrintManager printer) {
+        super("remove_greater", "Удалить из коллекции все элементы, превышающие заданный", printer);
         this.collectionManager = collectionManager;
         this.consoleManager = consoleManager;
     }
@@ -19,11 +21,14 @@ public class RemoveGreater extends AbstractCommand{
     @Override
     public boolean execute(String argument) {
         if (collectionManager.getCollection().isEmpty()) {
-            System.out.println("Коллекция пуста, удалять нечего.");
+            printer.println
+                    ("Коллекция пуста, удалять нечего.");
             return true;
         }
-        System.out.println("Для выполнения команды нужно создать элемент для сравнения.");
-        System.out.println("Пожалуйста, введите характеристики этого элемента:");
+        printer.println
+                ("Для выполнения команды нужно создать элемент для сравнения.");
+        printer.println
+                ("Пожалуйста, введите характеристики этого элемента:");
         try {
             String name = consoleManager.askName();
             Coordinates coordinates = consoleManager.askCoordinates();
@@ -37,14 +42,17 @@ public class RemoveGreater extends AbstractCommand{
             int removedCount = collectionManager.removeGreater(referenceRoute);
 
             if (removedCount > 0) {
-                System.out.println("Успешно удалено элементов: " + removedCount);
+                printer.println
+                        ("Успешно удалено элементов: " + removedCount);
             } else {
-                System.out.println("Ни один элемент не был удален (не нашлось элементов больше заданного).");
+                printer.println
+                        ("Ни один элемент не был удален (не нашлось элементов больше заданного).");
             }
             return true;
 
         } catch (Exception e) {
-            System.out.println("Произошла ошибка при создании элемента для сравнения: " + e.getMessage());
+            printer.println
+                    ("Произошла ошибка при создании элемента для сравнения: " + e.getMessage());
             return false;
         }
     }

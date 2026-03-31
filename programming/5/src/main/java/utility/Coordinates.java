@@ -11,6 +11,10 @@ public class Coordinates {
         this.y = y;
     }
 
+    public Coordinates() {
+
+    }
+
     public void setX(int x) {
         if (x <= -414) throw new IllegalArgumentException("Слишком маленькое значение x(<=-414)");
         this.x = x;

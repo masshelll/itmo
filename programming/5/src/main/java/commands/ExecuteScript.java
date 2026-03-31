@@ -2,6 +2,7 @@ package commands;
 
 import managers.CommandManager;
 import managers.ConsoleManager;
+import managers.PrintManager;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -12,8 +13,8 @@ public class ExecuteScript extends AbstractCommand{
     private final ConsoleManager consoleManager;
     private final Scanner mainScanner;
 
-    public ExecuteScript(CommandManager commandManager, ConsoleManager consoleManager, Scanner mainScanner) {
-        super("execute_script", "Считать и исполнить скрипт из указанного файла");
+    public ExecuteScript(CommandManager commandManager, ConsoleManager consoleManager, Scanner mainScanner, PrintManager printer) {
+        super("execute_script", "Считать и исполнить скрипт из указанного файла", printer);
         this.commandManager = commandManager;
         this.consoleManager = consoleManager;
         this.mainScanner = mainScanner;
@@ -22,14 +23,16 @@ public class ExecuteScript extends AbstractCommand{
     @Override
     public boolean execute(String argument) {
         if (argument == null || argument.trim().isEmpty()) {
-            System.out.println("Ошибка: Вы не указали имя файла скрипта.");
+            printer.println
+("Ошибка: Вы не указали имя файла скрипта.");
             return false;
         }
 
         String fileName = argument.trim();
 
         if (commandManager.isScriptInStack(fileName)) {
-            System.out.println("Ошибка: Рекурсивный вызов скрипта! Файл '" + fileName + "' уже выполняется.");
+            printer.println
+("Ошибка: Рекурсивный вызов скрипта! Файл '" + fileName + "' уже выполняется.");
             return false;
         }
 
@@ -51,20 +54,23 @@ public class ExecuteScript extends AbstractCommand{
                 String commandArg = (tokens.length > 1) ? tokens[1] : "";
 
                 if (commandName.equalsIgnoreCase("exit")) {
-                    System.out.println("Команда 'exit' в скрипте. Завершаю скрипт.");
+                    printer.println
+("Команда 'exit' в скрипте. Завершаю скрипт.");
                     break;
                 }
 
                 boolean commandResult = commandManager.execute(commandName, commandArg);
 
                 if (!commandResult) {
-                    System.out.println("Ошибка при выполнении команды в скрипте. Прерывание выполнения " + fileName);
+                    printer.println
+("Ошибка при выполнении команды в скрипте. Прерывание выполнения " + fileName);
                     return false;
                 }
             }
 
         } catch (FileNotFoundException e) {
-            System.out.println("Ошибка: Файл скрипта не найден");
+            printer.println
+("Ошибка: Файл скрипта не найден");
             return false;
         } finally {
             consoleManager.setScanner(mainScanner);
@@ -72,7 +78,8 @@ public class ExecuteScript extends AbstractCommand{
             commandManager.removeFromScriptStack();
         }
 
-        System.out.println("Скрипт " + fileName + " успешно выполнен.");
+        printer.println
+("Скрипт " + fileName + " успешно выполнен.");
         return true;
     }
 }

@@ -1,26 +1,30 @@
 package commands;
 
 import managers.CollectionManager;
+import managers.PrintManager;
 import utility.Route;
 
 public class Show extends AbstractCommand{
     private final CollectionManager collectionManager;
 
-    public Show(CollectionManager collectionManager) {
-        super("show", "Вывести все элементы коллекции в строковом представлении");
+    public Show(CollectionManager collectionManager, PrintManager printer) {
+        super("show", "Вывести все элементы коллекции в строковом представлении", printer);
         this.collectionManager = collectionManager;
     }
 
     @Override
     public boolean execute(String argument) {
         if (collectionManager.getCollection().isEmpty()) {
-            System.out.println("Коллекция пуста.");
+            printer.println
+("Коллекция пуста.");
             return true;
         }
 
-        System.out.println("Элементы коллекции:");
+        printer.println
+("Элементы коллекции:");
         for (Route route : collectionManager.getCollection()) {
-            System.out.println(route);
+            printer.println
+(route);
         }
         return true;
     }

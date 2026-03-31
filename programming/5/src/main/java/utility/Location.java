@@ -11,6 +11,9 @@ public class Location {
         this.z = z;
     }
 
+    public Location() {
+    }
+
     public void setX(Double x) {
         if (x == null) throw new IllegalArgumentException("X не может быть null");
         this.x = x;
@@ -19,6 +22,22 @@ public class Location {
     public void setY(Integer y) {
         if (y == null) throw new IllegalArgumentException("Y не может быть null");
         this.y = y;
+    }
+
+    public Double getX() {
+        return x;
+    }
+
+    public Integer getY() {
+        return y;
+    }
+
+    public double getZ() {
+        return z;
+    }
+
+    public void setZ(double z) {
+        this.z = z;
     }
 
     @Override

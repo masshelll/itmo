@@ -3,20 +3,19 @@ package commands;
 import managers.CollectionManager;
 import managers.ConsoleManager;
 import managers.FileManager;
+import managers.PrintManager;
 import utility.Address;
 import utility.Coordinates;
 import utility.Location;
 import utility.Route;
-
-import javax.script.ScriptEngine;
 
 public class Add extends AbstractCommand{
     private final CollectionManager collectionManager;
     private final FileManager fileManager;
     private final ConsoleManager consoleManager;
 
-    public Add(CollectionManager collectionManager, FileManager fileManager, ConsoleManager consoleManager) {
-        super("add", "Добавить новый элемент в коллекцию");
+    public Add(CollectionManager collectionManager, FileManager fileManager, ConsoleManager consoleManager, PrintManager printer) {
+        super("add", "Добавить новый элемент в коллекцию", printer);
         this.collectionManager = collectionManager;
         this.fileManager = fileManager;
         this.consoleManager = consoleManager;
@@ -33,10 +32,12 @@ public class Add extends AbstractCommand{
 
             Route route = new Route(0, name, coordinates, java.time.LocalDateTime.now(), from, to, distance);
             collectionManager.addToCollection(route);
-            System.out.println("Маршрут добавлен");
+            printer.println
+("Маршрут добавлен");
             return true;
         } catch (Exception e) {
-            System.out.println("Произошла ошибка при создании: " + e.getMessage());
+            printer.println
+("Произошла ошибка при создании: " + e.getMessage());
             return false;
         }
     }

@@ -2,6 +2,7 @@ package commands;
 
 import managers.CollectionManager;
 import managers.ConsoleManager;
+import managers.PrintManager;
 import utility.Address;
 import utility.Coordinates;
 import utility.Location;
@@ -10,8 +11,8 @@ import utility.Route;
 public class AddIfMin extends AbstractCommand{
     private final CollectionManager collectionManager;
     private final ConsoleManager consoleManager;
-    public AddIfMin(CollectionManager collectionManager, ConsoleManager consoleManager) {
-        super("add_if_min", "Добавить новый элемент в коллекцию, если его значение меньше, чем у наименьшего элемента этой коллекции");
+    public AddIfMin(CollectionManager collectionManager, ConsoleManager consoleManager, PrintManager printer) {
+        super("add_if_min", "Добавить новый элемент в коллекцию, если его значение меньше, чем у наименьшего элемента этой коллекции", printer);
         this.collectionManager = collectionManager;
         this.consoleManager = consoleManager;
     }
@@ -27,7 +28,8 @@ public class AddIfMin extends AbstractCommand{
         Route route = new Route(0, name, coordinates, java.time.LocalDateTime.now(), from, to, distance);
         if (collectionManager.getCollection().isEmpty()) {
             collectionManager.addToCollection(route);
-            System.out.println("Коллекция была пуста. Элемент добавлен.");
+            printer.println
+("Коллекция была пуста. Элемент добавлен.");
             return true;
         }
 
@@ -36,9 +38,11 @@ public class AddIfMin extends AbstractCommand{
 
         if (route.compareTo(minRoute) < 0) {
             collectionManager.addToCollection(route);
-            System.out.println("Элемент оказался самым маленьким и был добавлен.");
+            printer.println
+("Элемент оказался самым маленьким и был добавлен.");
         } else {
-            System.out.println("Элемент не добавлен: он больше или равен минимальному.");
+            printer.println
+("Элемент не добавлен: он больше или равен минимальному.");
         }
 
         return true;

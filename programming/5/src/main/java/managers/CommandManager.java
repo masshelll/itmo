@@ -10,6 +10,7 @@ public class CommandManager {
     private final List<String> commandHistory = new ArrayList<>();
 
     private final Stack<String> scriptStack = new Stack<>();
+    private PrintManager printer;
 
     public void register(String name, Command command) {
         commands.put(name, command);
@@ -18,7 +19,7 @@ public class CommandManager {
     public boolean execute(String name, String argument) {
         Command command = commands.get(name);
         if (command == null) {
-            System.out.println("Команда " + name + " не найдена");
+            printer.println("Команда " + name + " не найдена");
             return false;
         }
 

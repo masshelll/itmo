@@ -11,10 +11,12 @@ import java.util.stream.Collectors;
 public class CollectionManager {
     private TreeSet<Route> collection;
     private LocalDateTime initializationDate;
+    private PrintManager printer;
 
     public CollectionManager() {
         this.collection = new TreeSet<>();
         this.initializationDate = LocalDateTime.now();
+        this.printer = new PrintManager();
     }
 
     public LocalDateTime getInitializationDate() {
@@ -52,7 +54,7 @@ public class CollectionManager {
         collection.removeIf(route -> route.compareTo(referenceRoute) > 0);
 
         int finalSize = collection.size();
-        return initialSize - finalSize; //Возвращаем разницу(сколько удалили)
+        return initialSize - finalSize; //возвращаем разницу(сколько удалили)
     }
 
     public Route getById(long id){
@@ -83,8 +85,11 @@ public class CollectionManager {
     }
 
     public void infoCollection(){
-        System.out.println("Тип коллекции: " + collection.getClass().getName());
-        System.out.println("Дата инициализации: " + initializationDate);
-        System.out.println("Количество элементов в коллекции: " + collection.size());
+        printer.println
+("Тип коллекции: " + collection.getClass().getName());
+        printer.println
+("Дата инициализации: " + initializationDate);
+        printer.println
+("Количество элементов в коллекции: " + collection.size());
     }
 }

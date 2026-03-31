@@ -1,13 +1,14 @@
 CREATE TABLE Department (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(255) NOT NULL
+    name VARCHAR(255) NOT NULL UNIQUE
 );
 
 CREATE TABLE Party (
     id SERIAL PRIMARY KEY,
     type VARCHAR(255) NOT NULL,
     description TEXT
-)
+);
+
 CREATE TABLE Crime (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL
@@ -34,7 +35,7 @@ CREATE TABLE Doctrine (
 CREATE TABLE Person (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
-    gender VARCHAR(30),
+    gender VARCHAR(30) CHECK (gender IN ('Мужской', 'Женский')),
     job_title VARCHAR(255),
     appearance TEXT,
     clothes TEXT,
@@ -80,3 +81,40 @@ CREATE TABLE Ideological_doctrine (
     CONSTRAINT fk_id_doctrine FOREIGN KEY (doctrine_id) REFERENCES Doctrine(id) ON DELETE CASCADE
 );
 
+SELECT p.name AS "Имя", pr.type AS "Партия"
+FROM Person p
+JOIN Party pr ON p.party_id = pr.id;
+
+CREATE VIEW v_perspn_public_info AS
+SELECT name, job_title
+FROM Person;
+
+SELECT c.name AS "Преступление"
+FROM Crime c
+JOIN Person_crime p ON p.person_id = c.id
+JOIN Person pp ON pp.id = p.person_id
+WHERE pp.name = 'Уинстон Смит';
+
+SELECT p.name AS "Имя"
+FROM Person p
+JOIN Person_event pe ON pe.person_id = p.id
+JOIN Event e ON e.id = pe.event_id
+JOIN Department d ON d.id = p.department_id
+WHERE d.name = 'Исторический отдел' AND e.name = 'Двухминутка ненависти';
+
+SELECT e.name AS "Название"
+FROM Event e
+JOIN Person_event pe ON pe.event_id = e.id
+JOIN Person p ON p.id = pe.person_id
+JOIN Party par ON par.id = p.party_id
+WHERE par.type = 'Внутренняя' AND p.qualities = 'интеллигентность';
+
+SELECT name FROM Person
+WHERE id IN (SELECT person_id FROM Person_crime);
+
+
+SELECT name FROM Event
+WHERE id IN(SELECT event_id FROM Person_event
+            WHERE event_id IN(SELECT id FROM Person
+                              WHERE id IN(SELECT person_id FROM Person_crime
+                                          WHERE crime_id IN(SELECT id FROM Crime))));

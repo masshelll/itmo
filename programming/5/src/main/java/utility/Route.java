@@ -60,6 +60,22 @@ public class Route implements Comparable<Route>{
         this.distance = distance;
     }
 
+    public String getName() {
+        return name;
+    }
+
+    public LocalDateTime getCreationDate() {
+        return creationDate;
+    }
+
+    public Location getFrom() {
+        return from;
+    }
+
+    public Address getTo() {
+        return to;
+    }
+
     public long getId() {
         return id;
     }

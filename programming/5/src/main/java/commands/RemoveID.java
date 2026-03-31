@@ -1,20 +1,20 @@
 package commands;
 
 import managers.CollectionManager;
-import utility.Coordinates;
-import utility.Route;
+import managers.PrintManager;
 
 public class RemoveID extends AbstractCommand{
     private final CollectionManager collectionManager;
-    public RemoveID(CollectionManager collectionManager){
-        super("remove_by_id", "Удалить элемент из коллекции по его ID");
+    public RemoveID(CollectionManager collectionManager, PrintManager printer){
+        super("remove_by_id", "Удалить элемент из коллекции по его ID", printer);
         this.collectionManager = collectionManager;
     }
 
     @Override
     public boolean execute(String argument) {
         if (argument == null || argument.trim().isEmpty()) {
-            System.out.println("Ошибка: Вы не указали ID. Пример использования: remove_by_id 5");
+            printer.println
+("Ошибка: Вы не указали ID. Пример использования: remove_by_id 5");
             return false;
         }
 
@@ -23,15 +23,18 @@ public class RemoveID extends AbstractCommand{
             boolean isRemoved = collectionManager.removeById(id);
 
             if (isRemoved) {
-                System.out.println("Элемент с ID " + id + " успешно удален!");
+                printer.println
+("Элемент с ID " + id + " успешно удален!");
                 return true;
             } else {
-                System.out.println("Ошибка: Элемент с ID " + id + " не найден в коллекции.");
+                printer.println
+("Ошибка: Элемент с ID " + id + " не найден в коллекции.");
                 return false;
             }
 
         } catch (NumberFormatException e) {
-            System.out.println("Ошибка: ID должен быть целым числом!");
+            printer.println
+("Ошибка: ID должен быть целым числом!");
             return false;
         }
     }
