@@ -12,3 +12,4 @@ gg
 fhhh
 show
 help
+execute_script script2.txt

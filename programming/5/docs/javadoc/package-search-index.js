@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"ru.proga"},{"l":"ru.proga.commands"},{"l":"ru.proga.exceptions"},{"l":"ru.proga.managers"},{"l":"ru.proga.utility"}];updateSearchResults();

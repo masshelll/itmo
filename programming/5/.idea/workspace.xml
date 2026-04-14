@@ -4,9 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef511f9a-578b-4e39-91b0-660feac406d5" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/../../bd/1/~$d_rep1.docx" beforeDir="false" />
-    </list>
+    <list default="true" id="ef511f9a-578b-4e39-91b0-660feac406d5" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -47,35 +45,46 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Application.Main.executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/ms178/Desktop/itmooo/itmo/programming/5&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;onboarding.tips.debug.path&quot;: &quot;C:/Users/ms178/Desktop/itmooo/itmo/programming/untitled/src/main/java/org/example/Main.java&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.0&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.0&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.Main.executor": "Run",
+    "Database Script.Query_3.sql.executor": "Run",
+    "Database Script.Query_4.sql.executor": "Run",
+    "Database Script.Query_5.sql.executor": "Run",
+    "JAR Application.untitled-1.0-SNAPSHOT-jar-with-dependencies.jar.executor": "Run",
+    "JAR Application.untitled-1.0-SNAPSHOT.jar.executor": "Run",
+    "Maven.untitled [clean].executor": "Run",
+    "Maven.untitled [package].executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "extract.method.default.visibility": "private",
+    "git-widget-placeholder": "main",
+    "ignore.virus.scanning.warn.message": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/Users/ms178/Desktop/itmooo/itmo/programming/5",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "onboarding.tips.debug.path": "C:/Users/ms178/Desktop/itmooo/itmo/programming/untitled/src/main/java/org/example/Main.java",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.0",
+    "project.structure.side.proportion": "0.0",
+    "settings.editor.selected.configurable": "editor.preferences.completion",
+    "vue.rearranger.settings.migration": "true"
   },
-  &quot;keyToStringList&quot;: {
-    &quot;DatabaseDriversLRU&quot;: [
-      &quot;postgresql&quot;
+  "keyToStringList": {
+    "DatabaseDriversLRU": [
+      "postgresql"
+    ],
+    "RunConfigurationTargetLRU": [
+      "6bbe202b-e6e2-426d-a007-6221e3589856"
     ]
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\ms178\Desktop\itmooo\itmo\programming\5" />
@@ -83,22 +92,42 @@
   </component>
   <component name="RunManager" selected="Application.Main">
     <configuration name="Main" type="Application" factoryName="Application" temporary="true">
-      <option name="MAIN_CLASS_NAME" value="Main" />
+      <option name="MAIN_CLASS_NAME" value="ru.proga.Main" />
       <module name="untitled" />
       <option name="PROGRAM_PARAMETERS" value="data.xml" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="Query.sql" type="DatabaseScript" editBeforeRun="true" temporary="true" nameIsGenerated="true">
-      <script-file value="$PROJECT_DIR$/.idea/queries/Query.sql" />
+    <configuration name="Query_3.sql" type="DatabaseScript" editBeforeRun="true" temporary="true" nameIsGenerated="true">
+      <script-file value="$PROJECT_DIR$/.idea/queries/Query_3.sql" />
       <script-mode>FILE</script-mode>
+      <data-source id="6bbe202b-e6e2-426d-a007-6221e3589856" />
+      <method v="2" />
+    </configuration>
+    <configuration name="Query_4.sql" type="DatabaseScript" editBeforeRun="true" temporary="true" nameIsGenerated="true">
+      <script-file value="$PROJECT_DIR$/.idea/queries/Query_4.sql" />
+      <script-mode>FILE</script-mode>
+      <data-source id="6bbe202b-e6e2-426d-a007-6221e3589856" />
+      <method v="2" />
+    </configuration>
+    <configuration name="Query_5.sql" type="DatabaseScript" editBeforeRun="true" temporary="true" nameIsGenerated="true">
+      <script-file value="$PROJECT_DIR$/.idea/queries/Query_5.sql" />
+      <script-mode>FILE</script-mode>
+      <data-source id="6bbe202b-e6e2-426d-a007-6221e3589856" />
+      <method v="2" />
+    </configuration>
+    <configuration name="untitled-1.0-SNAPSHOT-jar-with-dependencies.jar" type="JarApplication" temporary="true">
+      <option name="JAR_PATH" value="$PROJECT_DIR$/target/untitled-1.0-SNAPSHOT-jar-with-dependencies.jar" />
       <method v="2" />
     </configuration>
     <recent_temporary>
       <list>
         <item itemvalue="Application.Main" />
-        <item itemvalue="Database Script.Query.sql" />
+        <item itemvalue="Database Script.Query_3.sql" />
+        <item itemvalue="Database Script.Query_4.sql" />
+        <item itemvalue="Database Script.Query_5.sql" />
+        <item itemvalue="JAR Application.untitled-1.0-SNAPSHOT-jar-with-dependencies.jar" />
       </list>
     </recent_temporary>
   </component>
@@ -138,6 +167,9 @@
       <workItem from="1774912946868" duration="297000" />
       <workItem from="1774913258862" duration="5956000" />
       <workItem from="1774956058069" duration="3990000" />
+      <workItem from="1774977381474" duration="22765000" />
+      <workItem from="1775397901590" duration="97000" />
+      <workItem from="1775398021157" duration="40876000" />
     </task>
     <servers />
   </component>
