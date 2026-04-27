@@ -38,7 +38,7 @@ public class FileManager {
             for (Route route : rawCollection) {
                 if (idSet.contains(route.getId())) {
                     System.out.println("Критическая ошибка: в файле найден дубликат ID=" + route.getId());
-                    continue; // Не добавляем дубликат
+                    continue;
                 }
                 if (route.getName() == null || route.getDistance() <= 1) {
                     System.out.println("Элемент с ID=" + route.getId() + " не прошел валидацию.");
