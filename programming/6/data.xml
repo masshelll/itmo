@@ -230,25 +230,4 @@
     </to>
     <distance>500</distance>
   </item>
-  <item>
-    <id>10</id>
-    <name>mosfff</name>
-    <coordinates>
-      <x>32</x>
-      <y>23</y>
-    </coordinates>
-    <creationDate>2026-04-28T18:19:37.0644368</creationDate>
-    <from>
-      <x>4.0</x>
-      <y>2</y>
-      <z>1.0</z>
-    </from>
-    <to>
-      <x>5</x>
-      <y>3</y>
-      <z>3</z>
-      <name>hey</name>
-    </to>
-    <distance>4234</distance>
-  </item>
 </TreeSet>
