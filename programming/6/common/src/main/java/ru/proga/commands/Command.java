@@ -1,5 +1,8 @@
 package ru.proga.commands;
 
+import ru.proga.common.network.Request;
+import ru.proga.common.network.Response;
+
 import java.io.Serializable;
 
 /**
@@ -9,11 +12,6 @@ import java.io.Serializable;
 public interface Command extends Serializable {
     long serialVersionUID = 1L;
 
-    /**
-     * Выполняет команду с указанным аргументом.
-     * @param argument аргумент команды
-     * @return true если команда выполнена успешно, иначе false
-     */
-    boolean execute(String argument);
+    Response execute(Request request);
 
 }

@@ -1,38 +1,43 @@
 package ru.proga.commands;
 
+import ru.proga.common.network.Request;
+import ru.proga.common.network.Response;
 import ru.proga.managers.CollectionManager;
 import ru.proga.managers.PrintManager;
 import ru.proga.utility.Route;
 
 public class Add extends AbstractCommand {
     private final CollectionManager collectionManager;
-    private Route pendingRoute;
 
     public Add(CollectionManager collectionManager, PrintManager printer) {
         super("add", "Добавить новый элемент в коллекцию", printer);
         this.collectionManager = collectionManager;
     }
 
-    public void setPendingRoute(Route pendingRoute) {
-        this.pendingRoute = pendingRoute;
+    @Override
+    public boolean execute(String argument) {
+        return true;
     }
 
     @Override
-    public boolean execute(String argument) {
-        if (pendingRoute == null) {
-            printer.println("Ошибка: маршрут для добавления не передан.");
-            return false;
+    public Response execute(Request request) {
+        StringBuilder result = new StringBuilder();
+        if (request == null || request.getObject() == null) {
+            result.append("Ошибка: маршрут для добавления не передан.");
+            return new Response(result.toString());
         }
 
-        if (!pendingRoute.validate()) {
-            printer.println("Ошибка: маршрут не прошел валидацию.");
-            pendingRoute = null;
-            return false;
+        Route route = request.getObject();
+        route.setId(1);
+        route.setCreationDate(java.time.LocalDateTime.now());
+
+        if (!route.validate()) {
+            result.append("Ошибка: маршрут не прошел валидацию.");
+            return new Response(result.toString());
         }
 
-        collectionManager.addToCollection(pendingRoute);
-        pendingRoute = null;
-        printer.println("Маршрут успешно добавлен.");
-        return true;
+        collectionManager.addToCollection(route);
+        result.append("Маршрут успешно добавлен.");
+        return new Response(result.toString());
     }
 }

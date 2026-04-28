@@ -1,5 +1,7 @@
 package ru.proga.commands;
 
+import ru.proga.common.network.Request;
+import ru.proga.common.network.Response;
 import ru.proga.managers.CollectionManager;
 import ru.proga.managers.PrintManager;
 import ru.proga.utility.Route;
@@ -10,7 +12,6 @@ import ru.proga.utility.Route;
  */
 public class Show extends AbstractCommand{
     private final CollectionManager collectionManager;
-    private String lastResult = "";
 
     public Show(CollectionManager collectionManager, PrintManager printer) {
         super("show", "Вывести все элементы коллекции в строковом представлении", printer);
@@ -24,23 +25,23 @@ public class Show extends AbstractCommand{
      */
     @Override
     public boolean execute(String argument) {
-        if (collectionManager.getCollection().isEmpty()) {
-            lastResult = "Коллекция пуста.";
-            printer.println(lastResult);
-            return true;
-        }
-
-        StringBuilder builder = new StringBuilder("Элементы коллекции:");
-        printer.println("Элементы коллекции:");
-        for (Route route : collectionManager.getCollection()) {
-            builder.append(System.lineSeparator()).append(route);
-            printer.println(route);
-        }
-        lastResult = builder.toString();
-        return true;
+        return execute(new Request(name, argument, null)).getMessage() != null;
     }
 
-    public String getLastResult() {
-        return lastResult;
+    @Override
+    public Response execute(Request request) {
+        StringBuilder result = new StringBuilder();
+
+        if (collectionManager.getCollection().isEmpty()) {
+            result.append("Коллекция пуста.");
+            return new Response(result.toString());
+        }
+
+        result.append("Элементы коллекции (сортировка по полю to):");
+        for (Route route : collectionManager.getSortedByTo()) {
+            result.append(System.lineSeparator()).append(route);
+        }
+
+        return new Response(result.toString(), collectionManager.getSortedByTo());
     }
 }

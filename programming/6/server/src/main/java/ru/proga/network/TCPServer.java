@@ -2,6 +2,7 @@ package ru.proga.network;
 
 import ru.proga.common.network.Request;
 import ru.proga.common.network.Response;
+import ru.proga.logging.ServerLogger;
 import ru.proga.managers.CommandManager;
 import ru.proga.managers.PrintManager;
 
@@ -29,11 +30,11 @@ public class TCPServer {
 
     public void start() throws IOException {
         try (ServerSocket serverSocket = new ServerSocket(port)) {
-            printer.println("TCP-сервер запущен на порту " + port);
+            ServerLogger.logServerStarted(port);
 
             while (true) {
                 Socket clientSocket = serverSocket.accept();
-                printer.println("Подключился клиент: " + clientSocket.getRemoteSocketAddress());
+                ServerLogger.logNewConnection(String.valueOf(clientSocket.getRemoteSocketAddress()));
                 handleClient(clientSocket);
             }
         }
@@ -51,12 +52,15 @@ public class TCPServer {
                     break;
                 }
 
+                ServerLogger.logRequestReceived(request.getCommandName());
                 Response response = commandManager.executeRequest(request);
                 output.writeObject(response);
                 output.flush();
+                ServerLogger.logResponseSent();
             }
         } catch (IOException | ClassNotFoundException e) {
             printer.println("Ошибка соединения с клиентом: " + e.getMessage());
+            ServerLogger.logError("Ошибка соединения с клиентом.", e);
         }
     }
 

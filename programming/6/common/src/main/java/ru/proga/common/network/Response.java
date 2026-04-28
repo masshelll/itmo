@@ -14,6 +14,10 @@ public class Response implements Serializable {
     public Response() {
     }
 
+    public Response(String message) {
+        this.message = message;
+    }
+
     public Response(String message, Collection<Route> collection) {
         this.message = message;
         this.collection = collection;

@@ -2,6 +2,7 @@ package ru.proga;
 
 import ru.proga.commands.Add;
 import ru.proga.commands.Show;
+import ru.proga.commands.Update;
 import ru.proga.managers.CollectionManager;
 import ru.proga.managers.CommandManager;
 import ru.proga.managers.FileManager;
@@ -10,6 +11,7 @@ import ru.proga.network.TCPServer;
 import ru.proga.utility.Route;
 
 import java.io.IOException;
+import java.util.Scanner;
 import java.util.TreeSet;
 
 public class Main {
@@ -20,7 +22,7 @@ public class Main {
         PrintManager printer = new PrintManager();
         CollectionManager collectionManager = new CollectionManager();
         FileManager fileManager = new FileManager(fileName, printer);
-        CommandManager commandManager = new CommandManager(printer);
+        CommandManager commandManager = new CommandManager(printer, collectionManager, fileManager);
 
         try {
             TreeSet<Route> loadedCollection = fileManager.read(fileName);
@@ -32,6 +34,14 @@ public class Main {
 
         commandManager.register(new Show(collectionManager, printer));
         commandManager.register(new Add(collectionManager, printer));
+        commandManager.register(new Update(collectionManager, printer));
+
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            fileManager.write(collectionManager.getCollection());
+            printer.println("Сервер завершает работу. Коллекция сохранена.");
+        }));
+
+        startAdminConsole(fileManager, collectionManager, printer);
 
         printer.println("Сервер готов к приему команд. Порт: " + port);
         TCPServer tcpServer = new TCPServer(port, commandManager, printer);
@@ -40,5 +50,23 @@ public class Main {
         } catch (IOException e) {
             printer.println("Ошибка запуска TCP-сервера: " + e.getMessage());
         }
+    }
+
+    private static void startAdminConsole(FileManager fileManager, CollectionManager collectionManager, PrintManager printer) {
+        Thread adminThread = new Thread(() -> {
+            Scanner adminScanner = new Scanner(System.in);
+            while (true) {
+                if (!adminScanner.hasNextLine()) {
+                    break;
+                }
+                String command = adminScanner.nextLine().trim().toLowerCase();
+                if ("save".equals(command)) {
+                    fileManager.write(collectionManager.getCollection());
+                    printer.println("Коллекция сохранена по команде администратора.");
+                }
+            }
+        });
+        adminThread.setDaemon(true);
+        adminThread.start();
     }
 }

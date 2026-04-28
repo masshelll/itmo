@@ -4,6 +4,8 @@ import ru.proga.utility.Coordinates;
 import ru.proga.utility.Route;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
@@ -46,13 +48,11 @@ public class CollectionManager {
      * @param route маршрут для добавления
      */
     public void addToCollection(Route route){
-        long maxId = 0;
-        for (Route r : collection) {
-            if (r.getId() > maxId) {
-                maxId = r.getId();
-            }
-        }
-        long newId = maxId + 1;
+        long newId = collection.stream()
+                .mapToLong(Route::getId)
+                .max()
+                .orElse(0L) + 1L;
+        route.setCreationDate(LocalDateTime.now());
         route.setId(newId);
         collection.add(route);
     }
@@ -74,10 +74,10 @@ public class CollectionManager {
      */
     public int removeGreater(Route referenceRoute) {
         int initialSize = collection.size();
-        collection.removeIf(route -> route.compareTo(referenceRoute) > 0);
-
-        int finalSize = collection.size();
-        return initialSize - finalSize; //возвращаем разницу(сколько удалили)
+        collection = collection.stream()
+                .filter(route -> route.compareTo(referenceRoute) <= 0)
+                .collect(Collectors.toCollection(TreeSet::new));
+        return initialSize - collection.size();
     }
 
     public Route getById(long id){
@@ -117,6 +117,22 @@ public class CollectionManager {
      */
     public void clearCollection(){
         collection.clear();
+    }
+
+    public List<Route> getSortedByTo() {
+        return collection.stream()
+                .sorted(Comparator
+                        .comparing((Route route) -> route.getTo() == null ? "" : route.getTo().getName())
+                        .thenComparing(route -> route.getTo() == null ? 0 : route.getTo().getX())
+                        .thenComparing(route -> route.getTo() == null ? 0 : route.getTo().getY())
+                        .thenComparing(route -> route.getTo() == null ? 0L : route.getTo().getZ()))
+                .toList();
+    }
+
+    public List<Route> filterLessThanDistance(long distance) {
+        return collection.stream()
+                .filter(route -> route.getDistance() < distance)
+                .toList();
     }
 
     /**
