@@ -27,7 +27,7 @@ import java.util.TreeSet;
 public class Main {
     public static void main(String[] args) {
         String fileName = (args.length > 0) ? args[0] : "data.xml";
-        int port = (args.length > 1) ? Integer.parseInt(args[1]) : 1234;
+        int port = (args.length > 1) ? Integer.parseInt(args[1]) : 15151;
 
         PrintManager printer = new PrintManager();
         CollectionManager collectionManager = new CollectionManager();
