@@ -17,16 +17,6 @@ public class Update extends AbstractCommand{
         this.collectionManager = collectionManager;
     }
 
-    /**
-     * Обновляет элемент коллекции по указанному ID.
-     * @param argument ID элемента для обновления
-     * @return true если элемент успешно обновлен, иначе false
-     */
-    @Override
-    public boolean execute(String argument) {
-        return false;
-    }
-
     @Override
     public Response execute(Request request) {
         if (request == null || request.getArgument() == null || request.getArgument().isBlank()) {
@@ -35,24 +25,21 @@ public class Update extends AbstractCommand{
         if (request.getObject() == null) {
             return new Response("Ошибка: для update нужно передать объект Route.");
         }
-
         try {
             long id = Long.parseLong(request.getArgument().trim());
             if (collectionManager.getById(id) == null) {
-                return new Response("Маршрут с id=" + id + " не найден.");
+                return new Response("Ошибка: Элемент с ID " + id + " не найден.");
             }
-
-            Route route = request.getObject();
-            route.setId(id);
-            route.setCreationDate(java.time.LocalDateTime.now());
-            if (!route.validate()) {
+            Route newRoute = request.getObject();
+            newRoute.setId(id);
+            newRoute.setCreationDate(java.time.LocalDateTime.now());
+            if (!newRoute.validate()) {
                 return new Response("Ошибка: переданный Route не прошел валидацию.");
             }
-
-            collectionManager.update(id, route);
-            return new Response("Маршрут с id=" + id + " успешно обновлен.");
+            collectionManager.update(id, newRoute);
+            return new Response("Элемент с ID " + id + " успешно обновлен.");
         } catch (NumberFormatException e) {
-            return new Response("Ошибка: id должен быть числом.");
+            return new Response("Ошибка: ID должен быть числом.");
         }
     }
 }

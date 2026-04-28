@@ -1,6 +1,7 @@
 package ru.proga.commands;
 
 import ru.proga.common.network.Request;
+import ru.proga.managers.ClientCommandManager;
 import ru.proga.managers.ConsoleManager;
 import ru.proga.managers.PrintManager;
 
@@ -12,8 +13,14 @@ import java.util.List;
 import java.util.Scanner;
 
 public class ExecuteScript extends ClientCommand {
-    public ExecuteScript(ConsoleManager consoleManager, PrintManager printer) {
-        super("execute_script", "Считать скрипт и подготовить сетевые запросы", consoleManager, printer);
+    private final ClientCommandManager clientCommandManager;
+    private final ConsoleManager consoleManager;
+    private final PrintManager printer;
+    public ExecuteScript(ConsoleManager consoleManager, PrintManager printer, ClientCommandManager clientCommandManager) {
+        super("execute_script", "Запустить скрипт", consoleManager, printer);
+        this.clientCommandManager = clientCommandManager;
+        this.consoleManager = consoleManager;
+        this.printer = printer;
     }
 
     @Override
@@ -41,7 +48,10 @@ public class ExecuteScript extends ClientCommand {
             return;
         }
         File scriptFile = new File(fileName);
+        Scanner oldScanner = consoleManager.getScanner();
         try (Scanner scriptScanner = new Scanner(scriptFile)) {
+            consoleManager.setScanner(scriptScanner);
+            consoleManager.setScriptMode(true);
             while (scriptScanner.hasNextLine()) {
                 String line = scriptScanner.nextLine().trim();
                 if (line.isEmpty()) {
@@ -54,17 +64,15 @@ public class ExecuteScript extends ClientCommand {
 
                 if ("execute_script".equals(commandName) && commandArg != null && !commandArg.isEmpty()) {
                     readScriptRecursive(commandArg, requests, visited);
-                    continue;
+                    break;
                 }
-
-                if ("add".equals(commandName) || "add_if_min".equals(commandName) || "remove_greater".equals(commandName) || "update".equals(commandName)) {
-                    printer.println("Команда " + commandName + " требует интерактивного ввода объекта Route и пропущена в скрипте.");
-                    continue;
-                }
-
-                requests.add(new Request(commandName, commandArg, null));
+                List<Request> generated = clientCommandManager.buildRequests(commandName, commandArg);
+                requests.addAll(generated);
             }
+        } finally {
+            consoleManager.setScanner(oldScanner);
+            consoleManager.setScriptMode(false);
+            visited.remove(fileName);
         }
-        visited.remove(fileName);
     }
 }

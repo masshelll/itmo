@@ -1,5 +1,7 @@
 package ru.proga.commands;
 
+import ru.proga.common.network.Request;
+import ru.proga.common.network.Response;
 import ru.proga.managers.CollectionManager;
 import ru.proga.managers.PrintManager;
 
@@ -16,16 +18,9 @@ public class Clear extends AbstractCommand{
         this.collectionManager = collectionManager;
     }
 
-    /**
-     * Очищает коллекцию
-     *
-     * @param argument Аргумент команды
-     * @return true, если выполнение команды завершено успешно.
-     */
     @Override
-    public boolean execute(String argument) {
+    public Response execute(Request request) {
         collectionManager.clearCollection();
-        printer.println("Коллекция очищена");
-        return true;
+        return new Response("Коллекция очищена.");
     }
 }

@@ -1,6 +1,16 @@
 package ru.proga;
 
 import ru.proga.commands.Add;
+import ru.proga.commands.AddIfMin;
+import ru.proga.commands.Clear;
+import ru.proga.commands.FilterLessThanDistance;
+import ru.proga.commands.GroupCountingByCoordinates;
+import ru.proga.commands.Help;
+import ru.proga.commands.History;
+import ru.proga.commands.Info;
+import ru.proga.commands.PrintFieldAscendingDistance;
+import ru.proga.commands.RemoveById;
+import ru.proga.commands.RemoveGreater;
 import ru.proga.commands.Show;
 import ru.proga.commands.Update;
 import ru.proga.managers.CollectionManager;
@@ -22,7 +32,7 @@ public class Main {
         PrintManager printer = new PrintManager();
         CollectionManager collectionManager = new CollectionManager();
         FileManager fileManager = new FileManager(fileName, printer);
-        CommandManager commandManager = new CommandManager(printer, collectionManager, fileManager);
+        CommandManager commandManager = new CommandManager(printer, collectionManager);
 
         try {
             TreeSet<Route> loadedCollection = fileManager.read(fileName);
@@ -35,6 +45,16 @@ public class Main {
         commandManager.register(new Show(collectionManager, printer));
         commandManager.register(new Add(collectionManager, printer));
         commandManager.register(new Update(collectionManager, printer));
+        commandManager.register(new Help(commandManager, printer));
+        commandManager.register(new Info(collectionManager, printer));
+        commandManager.register(new History(commandManager, printer));
+        commandManager.register(new Clear(collectionManager, printer));
+        commandManager.register(new RemoveById(collectionManager, printer));
+        commandManager.register(new FilterLessThanDistance(collectionManager, printer));
+        commandManager.register(new GroupCountingByCoordinates(collectionManager, printer));
+        commandManager.register(new PrintFieldAscendingDistance(collectionManager, printer));
+        commandManager.register(new RemoveGreater(collectionManager, printer));
+        commandManager.register(new AddIfMin(collectionManager, printer));
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             fileManager.write(collectionManager.getCollection());

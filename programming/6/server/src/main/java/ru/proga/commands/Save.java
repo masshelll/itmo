@@ -1,5 +1,7 @@
 package ru.proga.commands;
 
+import ru.proga.common.network.Request;
+import ru.proga.common.network.Response;
 import ru.proga.managers.CollectionManager;
 import ru.proga.managers.FileManager;
 import ru.proga.managers.PrintManager;
@@ -21,16 +23,10 @@ public class Save extends AbstractCommand{
         this.fileManager = fileManager;
     }
 
-    /**
-     * Сохраняет коллекцию в файл.
-     * @param argument аргумент команды
-     * @return true
-     */
     @Override
-    public boolean execute(String argument) {
+    public Response execute(Request request) {
         Collection<Route> collection = collectionManager.getCollection();
         fileManager.write(collection);
-        printer.println("Коллекция сохранена");
-        return true;
+        return new Response("Коллекция сохранена.");
     }
 }

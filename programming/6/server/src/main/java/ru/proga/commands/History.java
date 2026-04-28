@@ -1,5 +1,7 @@
 package ru.proga.commands;
 
+import ru.proga.common.network.Request;
+import ru.proga.common.network.Response;
 import ru.proga.managers.CommandManager;
 import ru.proga.managers.PrintManager;
 
@@ -16,26 +18,17 @@ public class History extends AbstractCommand{
         this.commandManager = commandManager;
     }
 
-    /**
-     * Выводит историю выполненных команд.
-     * @param argument аргумент команды
-     * @return true
-     */
     @Override
-    public boolean execute(String argument) {
+    public Response execute(Request request) {
         List<String> history = commandManager.getCommandHistory();
-
         if (history.isEmpty()) {
-            printer.println("История команд пуста. Вы еще ничего не вводили.");
-            return true;
+            return new Response("История команд пуста.");
         }
 
-        printer.println("Последние использованные команды:");
-
+        StringBuilder builder = new StringBuilder("Последние использованные команды:");
         for (int i = 0; i < history.size(); i++) {
-            printer.println((i + 1) + ". " + history.get(i));
+            builder.append(System.lineSeparator()).append(i + 1).append(". ").append(history.get(i));
         }
-
-        return true;
+        return new Response(builder.toString());
     }
 }

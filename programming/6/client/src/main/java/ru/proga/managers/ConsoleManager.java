@@ -39,6 +39,10 @@ public class ConsoleManager {
         this.isScriptMode = scriptMode;
     }
 
+    public Scanner getScanner() {
+        return scanner;
+    }
+
     private String askString(String message, boolean canBeEmpty) {
         while (true) {
             if (!isScriptMode) printer.print(message + " ");

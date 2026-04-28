@@ -15,11 +15,6 @@ public class Add extends AbstractCommand {
     }
 
     @Override
-    public boolean execute(String argument) {
-        return true;
-    }
-
-    @Override
     public Response execute(Request request) {
         StringBuilder result = new StringBuilder();
         if (request == null || request.getObject() == null) {
@@ -28,8 +23,6 @@ public class Add extends AbstractCommand {
         }
 
         Route route = request.getObject();
-        route.setId(1);
-        route.setCreationDate(java.time.LocalDateTime.now());
 
         if (!route.validate()) {
             result.append("Ошибка: маршрут не прошел валидацию.");

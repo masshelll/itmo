@@ -1,4 +1,6 @@
 package ru.proga.commands;
+import ru.proga.common.network.Request;
+import ru.proga.common.network.Response;
 import ru.proga.managers.CommandManager;
 import ru.proga.managers.PrintManager;
 
@@ -14,18 +16,21 @@ public class Help extends AbstractCommand{
         this.commandManager = commandManager;
     }
 
-    /**
-     * Выводит справку по всем доступным командам.
-     * @param argument аргумент команды
-     * @return true
-     */
     @Override
-    public boolean execute(String argument) {
-        printer.println("Доступные команды:");
-        for (Command command : commandManager.getCommands().values()) {
-            AbstractCommand abstractCommand = (AbstractCommand) command;
-            System.out.printf("%-35s : %s%n", abstractCommand.getName(), abstractCommand.getDescription());
+    public Response execute(Request request) {
+        StringBuilder serverCommandsBuilder = new StringBuilder();
+        for (AbstractCommand command : commandManager.getCommands().values()) {
+            serverCommandsBuilder.append(System.lineSeparator())
+                    .append(command.getName())
+                    .append(" : ")
+                    .append(command.getDescription());
         }
-        return true;
+
+        String serverCommands = serverCommandsBuilder.toString().trim();
+        String msg = "Список команд сервера: \n" + serverCommands +
+                "\nСписок команд клиента: \n" +
+                "exit : завершить работу\n" +
+                "execute_script : выполнить скрипт";
+        return new Response(msg);
     }
 }

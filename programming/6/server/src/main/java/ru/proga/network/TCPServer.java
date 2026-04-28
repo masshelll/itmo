@@ -6,7 +6,10 @@ import ru.proga.logging.ServerLogger;
 import ru.proga.managers.CommandManager;
 import ru.proga.managers.PrintManager;
 
-import java.io.EOFException;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -42,8 +45,8 @@ public class TCPServer {
 
     private void handleClient(Socket clientSocket) {
         try (Socket socket = clientSocket;
-             ObjectOutputStream output = new ObjectOutputStream(socket.getOutputStream());
-             ObjectInputStream input = new ObjectInputStream(socket.getInputStream())) {
+             DataInputStream input = new DataInputStream(socket.getInputStream());
+             DataOutputStream output = new DataOutputStream(socket.getOutputStream())) {
 
             while (true) {
                 Request request = readRequest(input);
@@ -54,25 +57,52 @@ public class TCPServer {
 
                 ServerLogger.logRequestReceived(request.getCommandName());
                 Response response = commandManager.executeRequest(request);
-                output.writeObject(response);
-                output.flush();
+                writeResponse(output, response);
                 ServerLogger.logResponseSent();
             }
-        } catch (IOException | ClassNotFoundException e) {
+        } catch (IOException e) {
             printer.println("Ошибка соединения с клиентом: " + e.getMessage());
             ServerLogger.logError("Ошибка соединения с клиентом.", e);
         }
     }
 
-    private Request readRequest(ObjectInputStream input) throws IOException, ClassNotFoundException {
+    private Request readRequest(DataInputStream input) throws IOException {
         try {
-            Object payload = input.readObject();
-            if (payload instanceof Request) {
-                return (Request) payload;
+            int length = input.readInt();
+            if (length <= 0) {
+                throw new IOException("Получена некорректная длина запроса: " + length);
             }
-            return null;
-        } catch (EOFException e) {
+
+            byte[] payload = input.readNBytes(length);
+            if (payload.length < length) {
+                throw new IOException("Сервер не получил полный запрос от клиента.");
+            }
+
+            try (ObjectInputStream objectInput = new ObjectInputStream(new ByteArrayInputStream(payload))) {
+                Object object = objectInput.readObject();
+                if (object instanceof Request request) {
+                    return request;
+                }
+                throw new IOException("Получен объект неожиданного типа: " + object.getClass().getName());
+            } catch (ClassNotFoundException e) {
+                throw new IOException("Не удалось восстановить класс Request.", e);
+            }
+        } catch (java.io.EOFException e) {
             return null;
         }
+    }
+
+    private void writeResponse(DataOutputStream output, Response response) throws IOException {
+        byte[] payload;
+        try (ByteArrayOutputStream byteStream = new ByteArrayOutputStream();
+             ObjectOutputStream objectOutput = new ObjectOutputStream(byteStream)) {
+            objectOutput.writeObject(response);
+            objectOutput.flush();
+            payload = byteStream.toByteArray();
+        }
+
+        output.writeInt(payload.length);
+        output.write(payload);
+        output.flush();
     }
 }

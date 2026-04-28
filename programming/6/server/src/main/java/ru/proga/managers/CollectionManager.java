@@ -44,16 +44,11 @@ public class CollectionManager {
     }
 
     /**
-     * Добавляет новый маршрут в коллекцию с автоматическим присвоением ID.
+     * Добавляет новый маршрут в коллекцию.
+     * Генерация ID и creationDate выполняется до вызова этого метода.
      * @param route маршрут для добавления
      */
     public void addToCollection(Route route){
-        long newId = collection.stream()
-                .mapToLong(Route::getId)
-                .max()
-                .orElse(0L) + 1L;
-        route.setCreationDate(LocalDateTime.now());
-        route.setId(newId);
         collection.add(route);
     }
 

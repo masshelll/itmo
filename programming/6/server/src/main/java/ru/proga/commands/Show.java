@@ -18,16 +18,6 @@ public class Show extends AbstractCommand{
         this.collectionManager = collectionManager;
     }
 
-    /**
-     * Выводит все элементы коллекции.
-     * @param argument аргумент команды
-     * @return true
-     */
-    @Override
-    public boolean execute(String argument) {
-        return execute(new Request(name, argument, null)).getMessage() != null;
-    }
-
     @Override
     public Response execute(Request request) {
         StringBuilder result = new StringBuilder();
@@ -37,7 +27,7 @@ public class Show extends AbstractCommand{
             return new Response(result.toString());
         }
 
-        result.append("Элементы коллекции (сортировка по полю to):");
+        result.append("Элементы коллекции:");
         for (Route route : collectionManager.getSortedByTo()) {
             result.append(System.lineSeparator()).append(route);
         }

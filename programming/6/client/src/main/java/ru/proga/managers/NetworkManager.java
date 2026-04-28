@@ -5,7 +5,6 @@ import ru.proga.common.network.Response;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.Closeable;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -13,112 +12,80 @@ import java.net.InetSocketAddress;
 import java.nio.ByteBuffer;
 import java.nio.channels.SocketChannel;
 
-public class NetworkManager implements Closeable {
-    private static final int DEFAULT_POLL_DELAY_MS = 10;
-
-    private final String host;
-    private final int port;
-    private final int pollDelayMs;
-    private final PrintManager printer;
-
+public class NetworkManager implements AutoCloseable {
+    private static final int POLL_DELAY_MS = 10;
     private SocketChannel channel;
 
-    public NetworkManager(String host, int port) {
-        this(host, port, DEFAULT_POLL_DELAY_MS, new PrintManager());
-    }
-
-    public NetworkManager(String host, int port, int pollDelayMs) {
-        this(host, port, pollDelayMs, new PrintManager());
-    }
-
-    public NetworkManager(String host, int port, int pollDelayMs, PrintManager printer) {
-        this.host = host;
-        this.port = port;
-        this.pollDelayMs = pollDelayMs;
-        this.printer = printer;
-    }
-
-    public void connect() throws IOException {
+    public void connect(String host, int port) throws IOException {
         channel = SocketChannel.open();
         channel.configureBlocking(false);
         channel.connect(new InetSocketAddress(host, port));
 
         while (!channel.finishConnect()) {
-            sleepPollDelay();
+            sleepPoll();
         }
-        printer.println("Соединение с сервером установлено: " + host + ":" + port);
     }
 
-    public void sendRequest(Request request) throws IOException {
+    public Response sendAndReceive(Request request) throws IOException, ClassNotFoundException {
         ensureConnected();
-        byte[] payload = serialize(request);
+        byte[] requestBytes = serialize(request);
+        ByteBuffer requestBuffer = ByteBuffer.allocate(Integer.BYTES + requestBytes.length);
+        requestBuffer.putInt(requestBytes.length);
+        requestBuffer.put(requestBytes);
+        requestBuffer.flip();
 
-        ByteBuffer buffer = ByteBuffer.allocate(Integer.BYTES + payload.length);
-        buffer.putInt(payload.length);
-        buffer.put(payload);
-        buffer.flip();
-
-        while (buffer.hasRemaining()) {
-            channel.write(buffer);
-            if (buffer.hasRemaining()) {
-                sleepPollDelay();
+        while (requestBuffer.hasRemaining()) {
+            channel.write(requestBuffer);
+            if (requestBuffer.hasRemaining()) {
+                sleepPoll();
             }
         }
-    }
-
-    public Response receiveResponse() throws IOException, ClassNotFoundException {
-        ensureConnected();
 
         ByteBuffer headerBuffer = ByteBuffer.allocate(Integer.BYTES);
         readFully(headerBuffer);
         headerBuffer.flip();
-
-        int payloadLength = headerBuffer.getInt();
-        if (payloadLength <= 0) {
-            throw new IOException("Некорректный размер ответа: " + payloadLength);
+        int responseLength = headerBuffer.getInt();
+        if (responseLength <= 0) {
+            throw new IOException("Получен некорректный размер ответа: " + responseLength);
         }
 
-        ByteBuffer payloadBuffer = ByteBuffer.allocate(payloadLength);
-        readFully(payloadBuffer);
-
-        return deserialize(payloadBuffer.array(), Response.class);
+        ByteBuffer responseBuffer = ByteBuffer.allocate(responseLength);
+        readFully(responseBuffer);
+        responseBuffer.flip();
+        byte[] responseBytes = new byte[responseBuffer.remaining()];
+        responseBuffer.get(responseBytes);
+        return deserialize(responseBytes);
     }
 
-    public Response sendAndReceive(Request request) throws IOException, ClassNotFoundException {
-        sendRequest(request);
-        return receiveResponse();
-    }
-
-    private void readFully(ByteBuffer buffer) throws IOException {
-        while (buffer.hasRemaining()) {
-            int read = channel.read(buffer);
-            if (read == -1) {
-                throw new IOException("Сервер закрыл соединение.");
+    private void readFully(ByteBuffer target) throws IOException {
+        while (target.hasRemaining()) {
+            int bytesRead = channel.read(target);
+            if (bytesRead == -1) {
+                throw new IOException("Сервер разорвал соединение во время чтения ответа.");
             }
-            if (read == 0) {
-                sleepPollDelay();
+            if (bytesRead == 0) {
+                sleepPoll();
             }
         }
     }
 
-    private static byte[] serialize(Object object) throws IOException {
-        try (ByteArrayOutputStream byteOutput = new ByteArrayOutputStream();
-             ObjectOutputStream objectOutput = new ObjectOutputStream(byteOutput)) {
-            objectOutput.writeObject(object);
-            objectOutput.flush();
-            return byteOutput.toByteArray();
+    private static byte[] serialize(Request request) throws IOException {
+        try (ByteArrayOutputStream byteStream = new ByteArrayOutputStream();
+             ObjectOutputStream objectStream = new ObjectOutputStream(byteStream)) {
+            objectStream.writeObject(request);
+            objectStream.flush();
+            return byteStream.toByteArray();
         }
     }
 
-    @SuppressWarnings("unchecked")
-    private static <T> T deserialize(byte[] data, Class<T> targetType) throws IOException, ClassNotFoundException {
-        try (ByteArrayInputStream byteInput = new ByteArrayInputStream(data);
-             ObjectInputStream objectInput = new ObjectInputStream(byteInput)) {
-            Object object = objectInput.readObject();
-            if (!targetType.isInstance(object)) {
-                throw new IOException("Получен объект неожиданного типа: " + object.getClass().getName());
+    private static Response deserialize(byte[] bytes) throws IOException, ClassNotFoundException {
+        try (ByteArrayInputStream byteStream = new ByteArrayInputStream(bytes);
+             ObjectInputStream objectStream = new ObjectInputStream(byteStream)) {
+            Object response = objectStream.readObject();
+            if (!(response instanceof Response casted)) {
+                throw new IOException("Получен объект неверного типа: " + response.getClass().getName());
             }
-            return (T) object;
+            return casted;
         }
     }
 
@@ -128,12 +95,12 @@ public class NetworkManager implements Closeable {
         }
     }
 
-    private void sleepPollDelay() throws IOException {
+    private static void sleepPoll() throws IOException {
         try {
-            Thread.sleep(pollDelayMs);
+            Thread.sleep(POLL_DELAY_MS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IOException("Поток прерван во время ожидания данных канала.", e);
+            throw new IOException("Поток прерван во время ожидания сетевого ответа.", e);
         }
     }
 
@@ -141,7 +108,6 @@ public class NetworkManager implements Closeable {
     public void close() throws IOException {
         if (channel != null && channel.isOpen()) {
             channel.close();
-            printer.println("Соединение с сервером закрыто.");
         }
     }
 }
