@@ -85,7 +85,7 @@ public class TCPServer {
                 }
                 throw new IOException("Получен объект неожиданного типа: " + object.getClass().getName());
             } catch (ClassNotFoundException e) {
-                throw new IOException("Не удалось восстановить класс Request.", e);
+                throw new IOException("Не удалось прочитать запрос", e);
             }
         } catch (java.io.EOFException e) {
             return null;

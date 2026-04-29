@@ -20,7 +20,7 @@ public class Main {
         ClientCommandManager clientCommandManager = new ClientCommandManager(consoleManager, printer);
 
         String host = (args.length > 0) ? args[0] : "localhost";
-        int port = (args.length > 1) ? Integer.parseInt(args[1]) : 15151;
+        int port = (args.length > 1) ? Integer.parseInt(args[1]) : 1515;
 
         printer.println("Клиент запущен. Введите команду (exit для выхода).");
 

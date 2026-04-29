@@ -34,7 +34,7 @@ public class Update extends AbstractCommand{
             newRoute.setId(id);
             newRoute.setCreationDate(java.time.LocalDateTime.now());
             if (!newRoute.validate()) {
-                return new Response("Ошибка: переданный Route не прошел валидацию.");
+                return new Response("Ошибка: валидация не пройдена.");
             }
             collectionManager.update(id, newRoute);
             return new Response("Элемент с ID " + id + " успешно обновлен.");

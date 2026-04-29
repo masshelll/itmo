@@ -66,8 +66,16 @@ public class ExecuteScript extends ClientCommand {
                     readScriptRecursive(commandArg, requests, visited);
                     break;
                 }
-                List<Request> generated = clientCommandManager.buildRequests(commandName, commandArg);
-                requests.addAll(generated);
+                try {
+                    List<Request> generated = clientCommandManager.buildRequests(commandName, commandArg);
+                    requests.addAll(generated);
+                } catch (IllegalArgumentException e) {
+                    printer.println("Выполнение скрипта прервано: " + e.getMessage());
+                    break;
+                } catch (ru.proga.exceptions.ExitProgramException e) {
+                    printer.println("Скрипт неожиданно оборвался (конец файла).");
+                    break;
+                }
             }
         } finally {
             consoleManager.setScanner(oldScanner);

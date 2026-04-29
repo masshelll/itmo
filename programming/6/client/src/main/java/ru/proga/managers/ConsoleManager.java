@@ -66,11 +66,18 @@ public class ConsoleManager {
                 int val = Integer.parseInt(line);
                 if (min != null && val <= min) {
                     printer.println("Ошибка: число должно быть больше " + min);
+                    printer.println("Ошибка: число должно быть больше " + min);
+                    if (isScriptMode) {
+                        throw new IllegalArgumentException("Неверное значение поля в скрипте");
+                    }
                     continue;
                 }
                 return val;
             } catch (NumberFormatException e) {
                 printer.println("Ошибка: введите целое число.");
+                if (isScriptMode) {
+                    throw new IllegalArgumentException("Неверный формат числа в скрипте");
+                }
             }
         }
     }
@@ -83,11 +90,17 @@ public class ConsoleManager {
                 long val = Long.parseLong(scanner.nextLine().trim());
                 if (val <= min) {
                     printer.println("Ошибка: число должно быть больше " + min);
+                    if (isScriptMode) {
+                        throw new IllegalArgumentException("Неверное значение поля в скрипте");
+                    }
                     continue;
                 }
                 return val;
             } catch (NumberFormatException e) {
                 printer.println("Ошибка: введите целое число (long).");
+                if (isScriptMode) {
+                    throw new IllegalArgumentException("Неверный формат числа в скрипте");
+                }
             }
         }
     }
@@ -101,7 +114,10 @@ public class ConsoleManager {
             try {
                 return Double.parseDouble(line);
             } catch (NumberFormatException e) {
-                printer.println("Ошибка: введите число (например, 10.5).");
+                printer.println("Ошибка: введите число");
+                if (isScriptMode) {
+                    throw new IllegalArgumentException("Неверный формат числа в скрипте");
+                }
             }
         }
     }

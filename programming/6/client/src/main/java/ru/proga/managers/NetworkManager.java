@@ -3,17 +3,13 @@ package ru.proga.managers;
 import ru.proga.common.network.Request;
 import ru.proga.common.network.Response;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
+import java.io.*;
 import java.net.InetSocketAddress;
 import java.nio.ByteBuffer;
 import java.nio.channels.SocketChannel;
 
 public class NetworkManager implements AutoCloseable {
-    private static final int POLL_DELAY_MS = 10;
+    private static final int TEN_MS = 10;
     private SocketChannel channel;
 
     public void connect(String host, int port) throws IOException {
@@ -27,34 +23,39 @@ public class NetworkManager implements AutoCloseable {
     }
 
     public Response sendAndReceive(Request request) throws IOException, ClassNotFoundException {
-        ensureConnected();
-        byte[] requestBytes = serialize(request);
-        ByteBuffer requestBuffer = ByteBuffer.allocate(Integer.BYTES + requestBytes.length);
-        requestBuffer.putInt(requestBytes.length);
-        requestBuffer.put(requestBytes);
-        requestBuffer.flip();
+        try {
+            ensureConnected();
+            byte[] requestBytes = serialize(request);
+            ByteBuffer requestBuffer = ByteBuffer.allocate(Integer.BYTES + requestBytes.length);
+            requestBuffer.putInt(requestBytes.length);
+            requestBuffer.put(requestBytes);
+            requestBuffer.flip();
 
-        while (requestBuffer.hasRemaining()) {
-            channel.write(requestBuffer);
-            if (requestBuffer.hasRemaining()) {
-                sleepPoll();
+            while (requestBuffer.hasRemaining()) {
+                channel.write(requestBuffer);
+                if (requestBuffer.hasRemaining()) {
+                    sleepPoll();
+                }
             }
-        }
 
-        ByteBuffer headerBuffer = ByteBuffer.allocate(Integer.BYTES);
-        readFully(headerBuffer);
-        headerBuffer.flip();
-        int responseLength = headerBuffer.getInt();
-        if (responseLength <= 0) {
-            throw new IOException("Получен некорректный размер ответа: " + responseLength);
-        }
+            ByteBuffer headerBuffer = ByteBuffer.allocate(Integer.BYTES);
+            readFully(headerBuffer);
+            headerBuffer.flip();
+            int responseLength = headerBuffer.getInt();
+            if (responseLength <= 0) {
+                throw new IOException("Получен некорректный размер ответа: " + responseLength);
+            }
 
-        ByteBuffer responseBuffer = ByteBuffer.allocate(responseLength);
-        readFully(responseBuffer);
-        responseBuffer.flip();
-        byte[] responseBytes = new byte[responseBuffer.remaining()];
-        responseBuffer.get(responseBytes);
-        return deserialize(responseBytes);
+            ByteBuffer responseBuffer = ByteBuffer.allocate(responseLength);
+            readFully(responseBuffer);
+            responseBuffer.flip();
+            byte[] responseBytes = new byte[responseBuffer.remaining()];
+            responseBuffer.get(responseBytes);
+            return deserialize(responseBytes);
+        } catch (IOException e) {
+            connect("localhost", 1515);
+            return sendAndReceive(request);
+        }
     }
 
     private void readFully(ByteBuffer target) throws IOException {
@@ -97,7 +98,7 @@ public class NetworkManager implements AutoCloseable {
 
     private static void sleepPoll() throws IOException {
         try {
-            Thread.sleep(POLL_DELAY_MS);
+            Thread.sleep(TEN_MS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IOException("Поток прерван во время ожидания сетевого ответа.", e);
