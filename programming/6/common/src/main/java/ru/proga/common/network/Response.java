@@ -10,12 +10,17 @@ public class Response implements Serializable {
 
     private String message;
     private Collection<Route> collection;
+    private Boolean success;
 
     public Response() {
     }
 
     public Response(String message) {
         this.message = message;
+    }
+
+    public Response(boolean success) {
+        this.success = success;
     }
 
     public Response(String message, Collection<Route> collection) {
@@ -37,5 +42,13 @@ public class Response implements Serializable {
 
     public void setCollection(Collection<Route> collection) {
         this.collection = collection;
+    }
+
+    public Boolean getSuccess() {
+        return success;
+    }
+
+    public void setSuccess(Boolean success) {
+        this.success = success;
     }
 }

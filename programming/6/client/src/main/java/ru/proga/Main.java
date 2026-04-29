@@ -25,7 +25,12 @@ public class Main {
         printer.println("Клиент запущен. Введите команду (exit для выхода).");
 
         try (NetworkManager networkManager = new NetworkManager()) {
-            networkManager.connect(host, port);
+            try {
+                networkManager.connect(host, port);
+            } catch (IOException e) {
+                printer.println("Сервер недоступен при запуске. Выполнено 3 попытки подключения.");
+                printer.println("Клиент продолжит работу и попробует подключиться при следующей команде.");
+            }
 
             while (true) {
                 printer.print("> ");
@@ -47,16 +52,52 @@ public class Main {
                     break;
                 }
 
+                if ("update".equals(commandName)) {
+                    if (argument == null || argument.isBlank()) {
+                        printer.println("Ошибка: укажите id. Пример: update 5");
+                        continue;
+                    }
+                    try {
+                        long id = Long.parseLong(argument);
+                        Response checkResponse = networkManager.sendAndReceive(
+                                new Request("update", String.valueOf(id), null)
+                        );
+                        if (!Boolean.TRUE.equals(checkResponse.getSuccess())) {
+                            printer.println("Ошибка: такого ID нет!");
+                            continue;
+                        }
+                    } catch (NumberFormatException e) {
+                        printer.println("Ошибка: id должен быть числом.");
+                        continue;
+                    } catch (IOException e) {
+                        printer.println("Ошибка подключения к серверу: " + e.getMessage());
+                        continue;
+                    } catch (ClassNotFoundException e) {
+                        printer.println("Ошибка обработки ответа сервера: " + e.getMessage());
+                        continue;
+                    }
+                }
                 List<Request> requests = clientCommandManager.buildRequests(commandName, argument);
                 for (Request request : requests) {
-                    Response response = networkManager.sendAndReceive(request);
-                    printer.println(response.getMessage());
+                    try {
+                        Response response = networkManager.sendAndReceive(request);
+                        if (response.getMessage() != null && !response.getMessage().isBlank()) {
+                            printer.println(response.getMessage());
+                        }
+                    } catch (IOException e) {
+                        printer.println("Ошибка подключения к серверу: " + e.getMessage());
+                        break;
+                    } catch (ClassNotFoundException e) {
+                        printer.println("Ошибка обработки ответа сервера: " + e.getMessage());
+                        break;
+                    }
                 }
             }
-        } catch (IOException | ClassNotFoundException e) {
-            printer.println("Ошибка подключения к серверу: " + e.getMessage());
+        } catch (IOException e) {
+            printer.println("Ошибка при закрытии сетевого соединения: " + e.getMessage());
+        } catch (ru.proga.exceptions.ExitProgramException e) {
+            printer.println("Работа программы завершена пользователем. До свидания");
         }
-
         scanner.close();
     }
 }

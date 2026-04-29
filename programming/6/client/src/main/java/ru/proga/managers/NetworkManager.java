@@ -10,16 +10,47 @@ import java.nio.channels.SocketChannel;
 
 public class NetworkManager implements AutoCloseable {
     private static final int TEN_MS = 10;
+    private static final int RECONNECT_ATTEMPTS = 3;
+    private static final int RECONNECT_MS = 2000;
+    private static final int COUNTDOWN_SECONDS = 3;
     private SocketChannel channel;
+    private String host;
+    private int port;
+    private final PrintManager printer = new PrintManager();
 
     public void connect(String host, int port) throws IOException {
+        this.host = host;
+        this.port = port;
+        reconnectWithRetry();
+    }
+
+    private void openChannel() throws IOException {
+        if (channel != null && channel.isOpen()) {
+            channel.close();
+        }
         channel = SocketChannel.open();
         channel.configureBlocking(false);
         channel.connect(new InetSocketAddress(host, port));
-
         while (!channel.finishConnect()) {
             sleepPoll();
         }
+    }
+
+    private void reconnectWithRetry() throws IOException {
+        IOException lastException = null;
+        for (int attempt = 1; attempt <= RECONNECT_ATTEMPTS; attempt++) {
+            try {
+                openChannel();
+                return;
+            } catch (IOException e) {
+                lastException = e;
+                if (attempt < RECONNECT_ATTEMPTS) {
+                    sleepReconnect();
+                }
+            }
+        }
+        printCountdownBeforeFailure();
+        throw new IOException("Не удалось подключиться к серверу после " + RECONNECT_ATTEMPTS + " попыток.", lastException);
     }
 
     public Response sendAndReceive(Request request) throws IOException, ClassNotFoundException {
@@ -53,8 +84,14 @@ public class NetworkManager implements AutoCloseable {
             responseBuffer.get(responseBytes);
             return deserialize(responseBytes);
         } catch (IOException e) {
-            connect("localhost", 1515);
-            return sendAndReceive(request);
+            if (channel != null) {
+                try {
+                    channel.close();
+                } catch (IOException ignored) {
+                }
+                channel = null;
+            }
+            throw e;
         }
     }
 
@@ -91,8 +128,34 @@ public class NetworkManager implements AutoCloseable {
     }
 
     private void ensureConnected() throws IOException {
-        if (channel == null || !channel.isOpen()) {
-            throw new IOException("Сетевой канал не подключен.");
+        if (channel != null && channel.isOpen() && channel.isConnected()) {
+            return;
+        }
+        if (host == null || host.isBlank() || port <= 0) {
+            throw new IOException("Параметры подключения к серверу не заданы.");
+        }
+        reconnectWithRetry();
+    }
+
+    private static void sleepReconnect() throws IOException {
+        try {
+            Thread.sleep(RECONNECT_MS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Прерывание во время ожидания повторного подключения.", e);
+        }
+    }
+
+    private void printCountdownBeforeFailure() throws IOException {
+        printer.println("Подключение не удалось. Завершение через:");
+        for (int i = COUNTDOWN_SECONDS; i >= 1; i--) {
+            printer.println(i);
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IOException("Прерывание во время обратного отсчета перед ошибкой подключения.", e);
+            }
         }
     }
 

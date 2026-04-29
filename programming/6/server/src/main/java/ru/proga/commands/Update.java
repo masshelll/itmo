@@ -22,12 +22,13 @@ public class Update extends AbstractCommand{
         if (request == null || request.getArgument() == null || request.getArgument().isBlank()) {
             return new Response("Ошибка: для update нужно указать id.");
         }
-        if (request.getObject() == null) {
-            return new Response("Ошибка: для update нужно передать объект Route.");
-        }
         try {
             long id = Long.parseLong(request.getArgument().trim());
-            if (collectionManager.getById(id) == null) {
+            boolean exists = collectionManager.getById(id) != null;
+            if (request.getObject() == null) {
+                return new Response(exists);
+            }
+            if (!exists) {
                 return new Response("Ошибка: Элемент с ID " + id + " не найден.");
             }
             Route newRoute = request.getObject();
