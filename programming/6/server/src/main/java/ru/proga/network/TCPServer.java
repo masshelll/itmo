@@ -54,7 +54,6 @@ public class TCPServer {
                     printer.println("Клиент завершил соединение.");
                     break;
                 }
-
                 ServerLogger.logRequestReceived(request.getCommandName());
                 Response response = commandManager.executeRequest(request);
                 writeResponse(output, response);
@@ -100,7 +99,6 @@ public class TCPServer {
             objectOutput.flush();
             payload = byteStream.toByteArray();
         }
-
         output.writeInt(payload.length);
         output.write(payload);
         output.flush();

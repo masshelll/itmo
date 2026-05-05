@@ -42,6 +42,13 @@ public class Main {
             printer.println("Ошибка загрузки файла: " + e.getMessage());
         }
 
+        registerCommands(commandManager, collectionManager, printer);
+        registerShutdownHook(fileManager, collectionManager, printer);
+        startAdminConsole(fileManager, collectionManager, printer);
+        startTcpServer(port, commandManager, printer);
+    }
+
+    private static void registerCommands(CommandManager commandManager, CollectionManager collectionManager, PrintManager printer) {
         commandManager.register(new Show(collectionManager, printer));
         commandManager.register(new Add(collectionManager, printer));
         commandManager.register(new Update(collectionManager, printer));
@@ -55,14 +62,16 @@ public class Main {
         commandManager.register(new PrintFieldAscendingDistance(collectionManager, printer));
         commandManager.register(new RemoveGreater(collectionManager, printer));
         commandManager.register(new AddIfMin(collectionManager, printer));
+    }
 
+    private static void registerShutdownHook(FileManager fileManager, CollectionManager collectionManager, PrintManager printer) {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             fileManager.write(collectionManager.getCollection());
             printer.println("Сервер завершает работу. Коллекция сохранена.");
         }));
+    }
 
-        startAdminConsole(fileManager, collectionManager, printer);
-
+    private static void startTcpServer(int port, CommandManager commandManager, PrintManager printer) {
         printer.println("Сервер готов к приему команд. Порт: " + port);
         TCPServer tcpServer = new TCPServer(port, commandManager, printer);
         try {
