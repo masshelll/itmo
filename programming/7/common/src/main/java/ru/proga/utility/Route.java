@@ -17,6 +17,8 @@ public class Route implements Comparable<Route>, Serializable {
     private Location from; //Поле может быть null
     private Address to; //Поле не может быть null
     private long distance;//Значение поля должно быть больше 1
+    /** Владелец маршрута (id пользователя в БД). Для новых объектов с клиента — 0 до сохранения на сервере. */
+    private int ownerId;
 
     public Route(long id, String name, Coordinates coordinates, LocalDateTime creationDate, Location from, Address to, long distance) {
         this.id = id;
@@ -26,10 +28,19 @@ public class Route implements Comparable<Route>, Serializable {
         this.from = from;
         this.to = to;
         this.distance = distance;
+        this.ownerId = 0;
     }
 
     public Route() {
 
+    }
+
+    public int getOwnerId() {
+        return ownerId;
+    }
+
+    public void setOwnerId(int ownerId) {
+        this.ownerId = ownerId;
     }
 
     /**
@@ -131,6 +142,7 @@ public class Route implements Comparable<Route>, Serializable {
                 ", from=" + from +
                 ", to=" + to +
                 ", distance=" + distance +
+                ", ownerId=" + ownerId +
                 '}';
     }
 

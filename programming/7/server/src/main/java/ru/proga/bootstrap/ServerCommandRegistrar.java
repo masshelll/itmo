@@ -8,7 +8,9 @@ import ru.proga.commands.GroupCountingByCoordinates;
 import ru.proga.commands.Help;
 import ru.proga.commands.History;
 import ru.proga.commands.Info;
+import ru.proga.commands.Login;
 import ru.proga.commands.PrintFieldAscendingDistance;
+import ru.proga.commands.Register;
 import ru.proga.commands.RemoveById;
 import ru.proga.commands.RemoveGreater;
 import ru.proga.commands.Show;
@@ -16,13 +18,16 @@ import ru.proga.commands.Update;
 import ru.proga.managers.CollectionManager;
 import ru.proga.managers.CommandManager;
 import ru.proga.managers.PrintManager;
+import ru.proga.persistence.UserRepository;
 
 /**
  * Отдельный класс регистрации всех серверных команд.
  */
 public class ServerCommandRegistrar {
 
-    public void registerDefaultCommands(CommandManager commandManager, CollectionManager collectionManager, PrintManager printer) {
+    public void registerDefaultCommands(CommandManager commandManager, CollectionManager collectionManager, PrintManager printer, UserRepository userRepository) {
+        commandManager.register(new Register(userRepository, printer));
+        commandManager.register(new Login(userRepository, printer));
         commandManager.register(new Show(collectionManager, printer));
         commandManager.register(new Add(collectionManager, printer));
         commandManager.register(new Update(collectionManager, printer));

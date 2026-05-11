@@ -12,6 +12,7 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.TreeSet;
 
 /**
@@ -43,7 +44,7 @@ public class RouteRepository {
             statement.setLong(2, route.getDistance());
             statement.setInt(3, route.getCoordinates().getX());
             statement.setInt(4, route.getCoordinates().getY());
-            bindLocation(statement, route.getFrom());
+            bindLocation(statement, 5, route.getFrom());
             statement.setInt(8, route.getTo().getX());
             statement.setInt(9, route.getTo().getY());
             statement.setLong(10, route.getTo().getZ());
@@ -57,12 +58,13 @@ public class RouteRepository {
                 route.setId(resultSet.getLong("id"));
                 Timestamp timestamp = resultSet.getTimestamp("creation_date");
                 route.setCreationDate(timestamp.toLocalDateTime());
+                route.setOwnerId(ownerId);
                 return route;
             }
         }
     }
 
-    public boolean update(Route route) throws SQLException {
+    public boolean update(Route route, int ownerId) throws SQLException {
         try (Connection connection = databaseManager.getConnection();
              PreparedStatement statement = connection.prepareStatement(RouteSql.UPDATE_BY_ID)) {
             statement.setString(1, route.getName());
@@ -70,25 +72,42 @@ public class RouteRepository {
             statement.setLong(3, route.getDistance());
             statement.setInt(4, route.getCoordinates().getX());
             statement.setInt(5, route.getCoordinates().getY());
-            bindLocation(statement, route.getFrom());
+            bindLocation(statement, 6, route.getFrom());
             statement.setInt(9, route.getTo().getX());
             statement.setInt(10, route.getTo().getY());
             statement.setLong(11, route.getTo().getZ());
             statement.setString(12, route.getTo().getName());
             statement.setLong(13, route.getId());
+            statement.setInt(14, ownerId);
             return statement.executeUpdate() > 0;
         }
     }
 
-    public boolean deleteById(long id) throws SQLException {
+    public Optional<LocalDateTime> findCreationDateByIdAndOwner(long id, int ownerId) throws SQLException {
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(RouteSql.SELECT_CREATION_DATE_BY_ID_AND_OWNER)) {
+            statement.setLong(1, id);
+            statement.setInt(2, ownerId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (!resultSet.next()) {
+                    return Optional.empty();
+                }
+                Timestamp timestamp = resultSet.getTimestamp("creation_date");
+                return Optional.of(timestamp.toLocalDateTime());
+            }
+        }
+    }
+
+    public boolean deleteById(long id, int ownerId) throws SQLException {
         try (Connection connection = databaseManager.getConnection();
              PreparedStatement statement = connection.prepareStatement(RouteSql.DELETE_BY_ID)) {
             statement.setLong(1, id);
+            statement.setInt(2, ownerId);
             return statement.executeUpdate() > 0;
         }
     }
 
-    public int deleteByIds(List<Long> ids) throws SQLException {
+    public int deleteByIds(List<Long> ids, int ownerId) throws SQLException {
         if (ids.isEmpty()) {
             return 0;
         }
@@ -105,27 +124,45 @@ public class RouteRepository {
             for (int i = 0; i < ids.size(); i++) {
                 statement.setLong(i + 1, ids.get(i));
             }
+            statement.setInt(ids.size() + 1, ownerId);
             return statement.executeUpdate();
         }
     }
 
-    public int deleteAll() throws SQLException {
+    public int deleteAllByOwner(int ownerId) throws SQLException {
         try (Connection connection = databaseManager.getConnection();
-             PreparedStatement statement = connection.prepareStatement(RouteSql.DELETE_ALL)) {
-            return statement.executeUpdate();
+             PreparedStatement deleteStatement = connection.prepareStatement(RouteSql.DELETE_ALL_BY_OWNER)) {
+            deleteStatement.setInt(1, ownerId);
+            int deleted = deleteStatement.executeUpdate();
+            if (countRoutes(connection) == 0) {
+                try (PreparedStatement reset = connection.prepareStatement(RouteSql.RESET_ROUTE_ID_SEQUENCE)) {
+                    reset.executeUpdate();
+                }
+            }
+            return deleted;
         }
     }
 
-    private static void bindLocation(PreparedStatement statement, Location from) throws SQLException {
+    private static int countRoutes(Connection connection) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(RouteSql.COUNT_ROUTES);
+             ResultSet rs = statement.executeQuery()) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+            return 0;
+        }
+    }
+
+    private static void bindLocation(PreparedStatement statement, int startIndex, Location from) throws SQLException {
         if (from == null) {
-            statement.setNull(5, java.sql.Types.DOUBLE);
-            statement.setNull(6, java.sql.Types.INTEGER);
-            statement.setNull(7, java.sql.Types.DOUBLE);
+            statement.setNull(startIndex, java.sql.Types.DOUBLE);
+            statement.setNull(startIndex + 1, java.sql.Types.INTEGER);
+            statement.setNull(startIndex + 2, java.sql.Types.DOUBLE);
             return;
         }
-        statement.setDouble(5, from.getX());
-        statement.setInt(6, from.getY());
-        statement.setDouble(7, from.getZ());
+        statement.setDouble(startIndex, from.getX());
+        statement.setInt(startIndex + 1, from.getY());
+        statement.setDouble(startIndex + 2, from.getZ());
     }
 
     private static Route mapRoute(ResultSet resultSet) throws SQLException {
@@ -153,6 +190,8 @@ public class RouteRepository {
                 resultSet.getString("addr_to_name")
         );
 
-        return new Route(id, name, coordinates, creationDate, from, to, distance);
+        Route route = new Route(id, name, coordinates, creationDate, from, to, distance);
+        route.setOwnerId(resultSet.getInt("owner_id"));
+        return route;
     }
 }

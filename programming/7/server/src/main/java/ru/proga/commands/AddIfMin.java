@@ -24,7 +24,7 @@ public class AddIfMin extends AbstractCommand {
             return new Response("Ошибка: переданный Route не прошел валидацию.");
         }
         if (collectionManager.getCollection().isEmpty() || route.compareTo(collectionManager.getCollection().first()) < 0) {
-            boolean added = collectionManager.addToCollection(route);
+            boolean added = collectionManager.addToCollection(route, request.getAuthenticatedUserId());
             if (!added) {
                 return new Response("Ошибка: маршрут не был добавлен в БД.");
             }

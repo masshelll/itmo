@@ -3,6 +3,7 @@ package ru.proga;
 import ru.proga.common.network.Request;
 import ru.proga.common.network.Response;
 import ru.proga.managers.ClientCommandManager;
+import ru.proga.managers.ClientCredentials;
 import ru.proga.managers.ConsoleManager;
 import ru.proga.managers.NetworkManager;
 import ru.proga.managers.PrintManager;
@@ -17,12 +18,22 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         ConsoleManager consoleManager = new ConsoleManager(scanner, printer);
         consoleManager.setScriptMode(false);
-        ClientCommandManager clientCommandManager = new ClientCommandManager(consoleManager, printer);
+
+        printer.println("Учётная запись для команд (show, add, …). Она не создаёт пользователя в базе.");
+        printer.println("Если аккаунта ещё нет: нажмите Enter на пустом логине и пароле, затем введите register <логин> <пароль>.");
+        printer.println("После успешного register или login эти поля обновятся сами.");
+        printer.print("Логин (можно пусто): ");
+        String sessionLogin = scanner.hasNextLine() ? scanner.nextLine().trim() : "";
+        printer.print("Пароль (можно пусто): ");
+        String sessionPassword = scanner.hasNextLine() ? scanner.nextLine() : "";
+
+        ClientCredentials credentials = new ClientCredentials(sessionLogin, sessionPassword);
+        ClientCommandManager clientCommandManager = new ClientCommandManager(credentials, consoleManager, printer);
 
         String host = (args.length > 0) ? args[0] : "localhost";
         int port = (args.length > 1) ? Integer.parseInt(args[1]) : 1515;
 
-        printer.println("Клиент запущен. Введите команду (exit для выхода).");
+        printer.println("Клиент запущен. Команды: register, login, show, … (exit — выход).");
 
         try (NetworkManager networkManager = new NetworkManager()) {
             try {
@@ -31,6 +42,8 @@ public class Main {
                 printer.println("Сервер недоступен при запуске. Выполнено 3 попытки подключения.");
                 printer.println("Клиент продолжит работу и попробует подключиться при следующей команде.");
             }
+
+            clientCommandManager.setUpdateProbeSender(networkManager::sendAndReceive);
 
             while (true) {
                 printer.print("> ");
@@ -52,37 +65,22 @@ public class Main {
                     break;
                 }
 
-                if ("update".equals(commandName)) {
-                    if (argument == null || argument.isBlank()) {
-                        printer.println("Ошибка: укажите id. Пример: update 5");
-                        continue;
-                    }
-                    try {
-                        long id = Long.parseLong(argument);
-                        Response checkResponse = networkManager.sendAndReceive(
-                                new Request("update", String.valueOf(id), null)
-                        );
-                        if (!Boolean.TRUE.equals(checkResponse.getSuccess())) {
-                            printer.println("Ошибка: такого ID нет!");
-                            continue;
-                        }
-                    } catch (NumberFormatException e) {
-                        printer.println("Ошибка: id должен быть числом.");
-                        continue;
-                    } catch (IOException e) {
-                        printer.println("Ошибка подключения к серверу: " + e.getMessage());
-                        continue;
-                    } catch (ClassNotFoundException e) {
-                        printer.println("Ошибка обработки ответа сервера: " + e.getMessage());
-                        continue;
-                    }
-                }
                 List<Request> requests = clientCommandManager.buildRequests(commandName, argument);
                 for (Request request : requests) {
                     try {
                         Response response = networkManager.sendAndReceive(request);
                         if (response.getMessage() != null && !response.getMessage().isBlank()) {
                             printer.println(response.getMessage());
+                        }
+                        if (Boolean.TRUE.equals(response.getSuccess())) {
+                            String cmd = request.getCommandName();
+                            if (cmd != null) {
+                                cmd = cmd.trim().toLowerCase();
+                            }
+                            if ("register".equals(cmd) || "login".equals(cmd)) {
+                                credentials.setLogin(request.getLogin());
+                                credentials.setPassword(request.getPassword());
+                            }
                         }
                     } catch (IOException e) {
                         printer.println("Ошибка подключения к серверу: " + e.getMessage());

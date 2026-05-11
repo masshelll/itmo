@@ -20,7 +20,7 @@ public class RemoveById extends AbstractCommand {
         }
         try {
             long id = Long.parseLong(request.getArgument().trim());
-            boolean removed = collectionManager.removeById(id);
+            boolean removed = collectionManager.removeById(id, request.getAuthenticatedUserId());
             return removed
                     ? new Response("Маршрут с id=" + id + " удален.")
                     : new Response("Маршрут с id=" + id + " не найден.");

@@ -20,7 +20,7 @@ public class Clear extends AbstractCommand{
 
     @Override
     public Response execute(Request request) {
-        boolean cleared = collectionManager.clearCollection();
+        boolean cleared = collectionManager.clearCollection(request.getAuthenticatedUserId());
         if (!cleared) {
             return new Response("Ошибка: не удалось очистить коллекцию в БД.");
         }

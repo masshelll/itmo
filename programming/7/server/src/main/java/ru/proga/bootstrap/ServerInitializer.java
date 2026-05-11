@@ -28,35 +28,28 @@ public class ServerInitializer {
         );
         RouteRepository routeRepository = new RouteRepository(databaseManager);
         UserRepository userRepository = new UserRepository(databaseManager);
-        CommandManager commandManager = new CommandManager(printer, collectionManager);
+        CommandManager commandManager = new CommandManager(printer, collectionManager, userRepository);
 
-        configurePersistence(collectionManager, routeRepository, userRepository, printer);
+        configurePersistence(collectionManager, routeRepository);
         loadInitialCollection(collectionManager, printer);
-        commandRegistrar.registerDefaultCommands(commandManager, collectionManager, printer);
+        commandRegistrar.registerDefaultCommands(commandManager, collectionManager, printer, userRepository);
 
         return new ServerComponents(printer, collectionManager, commandManager, routeRepository);
     }
 
     private void configurePersistence(
             CollectionManager collectionManager,
-            RouteRepository routeRepository,
-            UserRepository userRepository,
-            PrintManager printer
-    ) {
-        try {
-            int systemUserId = userRepository.ensureSystemUser("system", "system");
-            collectionManager.configurePersistence(routeRepository, systemUserId);
-        } catch (SQLException e) {
-            printer.println("Ошибка инициализации пользователя system: " + e.getMessage());
-        }
+            RouteRepository routeRepository
+    ) throws IllegalStateException {
+        collectionManager.configurePersistence(routeRepository);
     }
 
     private void loadInitialCollection(CollectionManager collectionManager, PrintManager printer) {
-        boolean loaded = collectionManager.loadFromRepository();
-        if (loaded) {
+        try {
+            collectionManager.loadFromRepository();
             printer.println("Коллекция загружена из PostgreSQL.");
-        } else {
-            printer.println("Коллекция не загружена из БД, используется пустая in-memory коллекция.");
+        } catch (SQLException e) {
+            throw new IllegalStateException("Не удалось загрузить коллекцию из PostgreSQL.", e);
         }
     }
 }

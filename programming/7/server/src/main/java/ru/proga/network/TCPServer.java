@@ -15,11 +15,19 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.Future;
 
 public class TCPServer {
+    private static final int RESPONSE_POOL_SIZE = 4;
     private final int port;
     private final PrintManager printer;
     private final CommandManager commandManager;
+    private final ForkJoinPool requestProcessingPool;
+    private final ExecutorService responseSendingPool;
 
     public TCPServer(int port, CommandManager commandManager) {
         this(port, commandManager, new PrintManager());
@@ -29,6 +37,8 @@ public class TCPServer {
         this.port = port;
         this.commandManager = commandManager;
         this.printer = printer;
+        this.requestProcessingPool = new ForkJoinPool();
+        this.responseSendingPool = Executors.newFixedThreadPool(RESPONSE_POOL_SIZE);
     }
 
     public void start() throws IOException {
@@ -38,8 +48,12 @@ public class TCPServer {
             while (true) {
                 Socket clientSocket = serverSocket.accept();
                 ServerLogger.logNewConnection(String.valueOf(clientSocket.getRemoteSocketAddress()));
-                handleClient(clientSocket);
+                Thread readThread = new Thread(() -> handleClient(clientSocket));
+                readThread.start();
             }
+        } finally {
+            requestProcessingPool.shutdown();
+            responseSendingPool.shutdown();
         }
     }
 
@@ -55,13 +69,46 @@ public class TCPServer {
                     break;
                 }
                 ServerLogger.logRequestReceived(request.getCommandName());
-                Response response = commandManager.executeRequest(request);
-                writeResponse(output, response);
+                Response response = processRequestInForkJoinPool(request);
+                sendResponseInFixedPool(output, response);
                 ServerLogger.logResponseSent();
             }
         } catch (IOException e) {
             printer.println("Ошибка соединения с клиентом: " + e.getMessage());
             ServerLogger.logError("Ошибка соединения с клиентом.", e);
+        }
+    }
+
+    private Response processRequestInForkJoinPool(Request request) throws IOException {
+        try {
+            return requestProcessingPool.submit(() -> commandManager.executeRequest(request)).get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Поток обработки запроса был прерван.", e);
+        } catch (ExecutionException e) {
+            throw new IOException("Ошибка обработки запроса в ForkJoinPool.", e);
+        }
+    }
+
+    private void sendResponseInFixedPool(DataOutputStream output, Response response) throws IOException {
+        Future<?> sendFuture = responseSendingPool.submit(() -> {
+            try {
+                writeResponse(output, response);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        });
+        try {
+            sendFuture.get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Поток отправки ответа был прерван.", e);
+        } catch (ExecutionException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException && runtimeException.getCause() instanceof IOException ioException) {
+                throw ioException;
+            }
+            throw new IOException("Ошибка отправки ответа в пуле потоков.", e);
         }
     }
 

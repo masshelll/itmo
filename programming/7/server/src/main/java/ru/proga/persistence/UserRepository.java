@@ -1,15 +1,15 @@
 package ru.proga.persistence;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+import ru.proga.security.PasswordHasher;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Optional;
 
 /**
- * Репозиторий пользователей (пока используется для системного пользователя).
+ * Регистрация и проверка пользователей в PostgreSQL.
  */
 public class UserRepository {
     private final DatabaseManager databaseManager;
@@ -18,35 +18,46 @@ public class UserRepository {
         this.databaseManager = databaseManager;
     }
 
-    public int ensureSystemUser(String login, String plainPassword) throws SQLException {
+    public boolean isLoginTaken(String login) throws SQLException {
         try (Connection connection = databaseManager.getConnection();
-             PreparedStatement insertStatement = connection.prepareStatement(UserSql.INSERT_IF_ABSENT);
-             PreparedStatement selectStatement = connection.prepareStatement(UserSql.SELECT_ID_BY_LOGIN)) {
-            insertStatement.setString(1, login);
-            insertStatement.setString(2, sha1Hex(plainPassword));
-            insertStatement.executeUpdate();
+             PreparedStatement statement = connection.prepareStatement(UserSql.EXISTS_LOGIN)) {
+            statement.setString(1, login);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next();
+            }
+        }
+    }
 
-            selectStatement.setString(1, login);
-            try (ResultSet resultSet = selectStatement.executeQuery()) {
+    public boolean register(String login, String plainPassword) throws SQLException {
+        if (login == null || login.isBlank()) {
+            return false;
+        }
+        if (isLoginTaken(login)) {
+            return false;
+        }
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(UserSql.INSERT_USER)) {
+            statement.setString(1, login.trim());
+            statement.setString(2, PasswordHasher.sha1Hex(plainPassword));
+            statement.executeUpdate();
+            return true;
+        }
+    }
+
+    public Optional<Integer> authenticate(String login, String plainPassword) throws SQLException {
+        if (login == null || login.isBlank() || plainPassword == null) {
+            return Optional.empty();
+        }
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(UserSql.SELECT_ID_BY_LOGIN_AND_HASH)) {
+            statement.setString(1, login.trim());
+            statement.setString(2, PasswordHasher.sha1Hex(plainPassword));
+            try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
-                    return resultSet.getInt("id");
+                    return Optional.of(resultSet.getInt("id"));
                 }
             }
         }
-        throw new SQLException("Не удалось получить ID системного пользователя.");
-    }
-
-    private static String sha1Hex(String raw) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-1");
-            byte[] hash = digest.digest(raw.getBytes(StandardCharsets.UTF_8));
-            StringBuilder builder = new StringBuilder(hash.length * 2);
-            for (byte b : hash) {
-                builder.append(String.format("%02x", b));
-            }
-            return builder.toString();
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-1 не поддерживается в текущей JVM.", e);
-        }
+        return Optional.empty();
     }
 }

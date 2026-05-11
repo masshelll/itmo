@@ -24,26 +24,42 @@ public class Update extends AbstractCommand{
         }
         try {
             long id = Long.parseLong(request.getArgument().trim());
-            boolean exists = collectionManager.getById(id) != null;
             if (request.getObject() == null) {
-                return new Response(exists);
-            }
-            if (!exists) {
-                return new Response("Ошибка: Элемент с ID " + id + " не найден.");
+                Route existing = collectionManager.getById(id);
+                if (existing == null) {
+                    Response r = new Response("Ошибка: маршрут с id=" + id + " не найден.");
+                    r.setSuccess(false);
+                    return r;
+                }
+                if (existing.getOwnerId() != request.getAuthenticatedUserId()) {
+                    Response r = new Response("Ошибка: можно изменять только свои маршруты.");
+                    r.setSuccess(false);
+                    return r;
+                }
+                return new Response(true);
             }
             Route newRoute = request.getObject();
-            newRoute.setId(id);
-            newRoute.setCreationDate(java.time.LocalDateTime.now());
-            if (!newRoute.validate()) {
+            if (!isPayloadValid(newRoute)) {
                 return new Response("Ошибка: валидация не пройдена.");
             }
-            boolean updated = collectionManager.update(id, newRoute);
+            boolean updated = collectionManager.update(id, newRoute, request.getAuthenticatedUserId());
             if (!updated) {
-                return new Response("Ошибка: не удалось обновить элемент в БД.");
+                return new Response("Ошибка: элемент с id=" + id + " не найден в БД. Выполни show и используй существующий id.");
             }
             return new Response("Элемент с ID " + id + " успешно обновлен.");
         } catch (NumberFormatException e) {
             return new Response("Ошибка: ID должен быть числом.");
         }
+    }
+
+    private boolean isPayloadValid(Route route) {
+        return route.getName() != null
+                && !route.getName().isEmpty()
+                && route.getCoordinates() != null
+                && route.getCoordinates().validate()
+                && (route.getFrom() == null || route.getFrom().validate())
+                && route.getTo() != null
+                && route.getTo().validate()
+                && route.getDistance() > 1;
     }
 }

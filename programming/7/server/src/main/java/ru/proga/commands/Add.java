@@ -29,7 +29,7 @@ public class Add extends AbstractCommand {
             return new Response(result.toString());
         }
 
-        boolean added = collectionManager.addToCollection(route);
+        boolean added = collectionManager.addToCollection(route, request.getAuthenticatedUserId());
         if (!added) {
             return new Response("Ошибка: маршрут не был добавлен в БД.");
         }

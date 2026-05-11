@@ -3,9 +3,12 @@ package ru.proga.managers;
 import ru.proga.commands.AbstractCommand;
 import ru.proga.common.network.Request;
 import ru.proga.common.network.Response;
+import ru.proga.persistence.UserRepository;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Менеджер команд приложения.
@@ -19,13 +22,16 @@ public class CommandManager {
     private final CommandHistory commandHistory = new CommandHistory(HISTORY_SIZE);
     private final ScriptExecutionTracker scriptExecutionTracker = new ScriptExecutionTracker();
     private final RouteMetadataPreparer routeMetadataPreparer;
+    private final UserRepository userRepository;
 
     public CommandManager(PrintManager printer) {
         this.routeMetadataPreparer = null;
+        this.userRepository = null;
     }
 
-    public CommandManager(PrintManager printer, CollectionManager collectionManager) {
+    public CommandManager(PrintManager printer, CollectionManager collectionManager, UserRepository userRepository) {
         this.routeMetadataPreparer = new RouteMetadataPreparer(collectionManager);
+        this.userRepository = userRepository;
     }
 
     /**
@@ -51,6 +57,13 @@ public class CommandManager {
             return new Response("Команда " + commandName + " не найдена.");
         }
 
+        if (!"register".equals(commandName) && !"login".equals(commandName)) {
+            Response authError = authenticateRequest(request);
+            if (authError != null) {
+                return authError;
+            }
+        }
+
         if (("add".equals(commandName) || "add_if_min".equals(commandName))
                 && request.getObject() != null
                 && routeMetadataPreparer != null) {
@@ -59,6 +72,26 @@ public class CommandManager {
 
         commandHistory.add(commandName);
         return command.execute(request);
+    }
+
+    private Response authenticateRequest(Request request) {
+        if (userRepository == null) {
+            return new Response("Ошибка: сервер не настроен для аутентификации.");
+        }
+        if (request.getLogin() == null || request.getLogin().isBlank()
+                || request.getPassword() == null || request.getPassword().isBlank()) {
+            return new Response("Ошибка: в каждом запросе нужны логин и пароль (поля login и password).");
+        }
+        try {
+            Optional<Integer> userId = userRepository.authenticate(request.getLogin().trim(), request.getPassword());
+            if (userId.isEmpty()) {
+                return new Response("Ошибка: неверный логин или пароль. Команды недоступны.");
+            }
+            request.setAuthenticatedUserId(userId.get());
+        } catch (SQLException e) {
+            return new Response("Ошибка БД при аутентификации: " + e.getMessage());
+        }
+        return null;
     }
 
     public List<String> getCommandHistory() {

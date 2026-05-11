@@ -10,6 +10,12 @@ public class Request implements Serializable {
     private String commandName;
     private String argument;
     private Route object;
+    /** Логин пользователя (в каждом запросе, кроме исключений на сервере). */
+    private String login;
+    /** Пароль в открытом виде по сети (как в формулировке задания); на сервере хешируется для проверки. */
+    private String password;
+    /** Заполняется на сервере после успешной аутентификации. */
+    private int authenticatedUserId;
 
     public Request() {
     }
@@ -42,5 +48,29 @@ public class Request implements Serializable {
 
     public void setObject(Route object) {
         this.object = object;
+    }
+
+    public String getLogin() {
+        return login;
+    }
+
+    public void setLogin(String login) {
+        this.login = login;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public int getAuthenticatedUserId() {
+        return authenticatedUserId;
+    }
+
+    public void setAuthenticatedUserId(int authenticatedUserId) {
+        this.authenticatedUserId = authenticatedUserId;
     }
 }

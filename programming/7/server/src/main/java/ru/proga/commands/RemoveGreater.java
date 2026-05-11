@@ -25,7 +25,7 @@ public class RemoveGreater extends AbstractCommand {
         if (!referenceRoute.validate()) {
             return new Response("Ошибка: переданный Route не прошел валидацию.");
         }
-        int removed = collectionManager.removeGreater(referenceRoute);
+        int removed = collectionManager.removeGreater(referenceRoute, request.getAuthenticatedUserId());
         return new Response("Удалено маршрутов: " + removed + ".");
     }
 }
