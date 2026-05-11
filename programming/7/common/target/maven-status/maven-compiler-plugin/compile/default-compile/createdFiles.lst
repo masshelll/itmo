@@ -1,0 +1,10 @@
+ru\proga\exceptions\ExitProgramException.class
+ru\proga\managers\PrintManager.class
+ru\proga\utility\Route.class
+ru\proga\utility\Address.class
+ru\proga\utility\Location.class
+ru\proga\commands\AbstractCommand.class
+ru\proga\commands\Command.class
+ru\proga\common\network\Request.class
+ru\proga\common\network\Response.class
+ru\proga\utility\Coordinates.class
