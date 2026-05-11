@@ -20,13 +20,27 @@ public class AddIfMin extends AbstractCommand {
         if (route == null) {
             return new Response("Ошибка: для add_if_min нужно передать объект Route.");
         }
-        if (!route.validate()) {
+        if (!isPayloadValid(route)) {
             return new Response("Ошибка: переданный Route не прошел валидацию.");
         }
         if (collectionManager.getCollection().isEmpty() || route.compareTo(collectionManager.getCollection().first()) < 0) {
-            collectionManager.addToCollection(route);
+            boolean added = collectionManager.addToCollection(route);
+            if (!added) {
+                return new Response("Ошибка: маршрут не был добавлен в БД.");
+            }
             return new Response("Маршрут добавлен как минимальный.");
         }
         return new Response("Маршрут не добавлен: он не меньше минимального элемента коллекции.");
+    }
+
+    private boolean isPayloadValid(Route route) {
+        return route.getName() != null
+                && !route.getName().isEmpty()
+                && route.getCoordinates() != null
+                && route.getCoordinates().validate()
+                && (route.getFrom() == null || route.getFrom().validate())
+                && route.getTo() != null
+                && route.getTo().validate()
+                && route.getDistance() > 1;
     }
 }

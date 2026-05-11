@@ -1,0 +1,158 @@
+package ru.proga.persistence;
+
+import ru.proga.utility.Address;
+import ru.proga.utility.Coordinates;
+import ru.proga.utility.Location;
+import ru.proga.utility.Route;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.TreeSet;
+
+/**
+ * Репозиторий маршрутов для PostgreSQL.
+ */
+public class RouteRepository {
+    private final DatabaseManager databaseManager;
+
+    public RouteRepository(DatabaseManager databaseManager) {
+        this.databaseManager = databaseManager;
+    }
+
+    public TreeSet<Route> loadAll() throws SQLException {
+        TreeSet<Route> routes = new TreeSet<>();
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(RouteSql.SELECT_ALL);
+             ResultSet resultSet = statement.executeQuery()) {
+            while (resultSet.next()) {
+                routes.add(mapRoute(resultSet));
+            }
+        }
+        return routes;
+    }
+
+    public Route insert(Route route, int ownerId) throws SQLException {
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(RouteSql.INSERT)) {
+            statement.setString(1, route.getName());
+            statement.setLong(2, route.getDistance());
+            statement.setInt(3, route.getCoordinates().getX());
+            statement.setInt(4, route.getCoordinates().getY());
+            bindLocation(statement, route.getFrom());
+            statement.setInt(8, route.getTo().getX());
+            statement.setInt(9, route.getTo().getY());
+            statement.setLong(10, route.getTo().getZ());
+            statement.setString(11, route.getTo().getName());
+            statement.setInt(12, ownerId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (!resultSet.next()) {
+                    throw new SQLException("БД не вернула id для нового маршрута.");
+                }
+                route.setId(resultSet.getLong("id"));
+                Timestamp timestamp = resultSet.getTimestamp("creation_date");
+                route.setCreationDate(timestamp.toLocalDateTime());
+                return route;
+            }
+        }
+    }
+
+    public boolean update(Route route) throws SQLException {
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(RouteSql.UPDATE_BY_ID)) {
+            statement.setString(1, route.getName());
+            statement.setTimestamp(2, Timestamp.valueOf(route.getCreationDate()));
+            statement.setLong(3, route.getDistance());
+            statement.setInt(4, route.getCoordinates().getX());
+            statement.setInt(5, route.getCoordinates().getY());
+            bindLocation(statement, route.getFrom());
+            statement.setInt(9, route.getTo().getX());
+            statement.setInt(10, route.getTo().getY());
+            statement.setLong(11, route.getTo().getZ());
+            statement.setString(12, route.getTo().getName());
+            statement.setLong(13, route.getId());
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+    public boolean deleteById(long id) throws SQLException {
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(RouteSql.DELETE_BY_ID)) {
+            statement.setLong(1, id);
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+    public int deleteByIds(List<Long> ids) throws SQLException {
+        if (ids.isEmpty()) {
+            return 0;
+        }
+        StringBuilder placeholders = new StringBuilder();
+        for (int i = 0; i < ids.size(); i++) {
+            if (i > 0) {
+                placeholders.append(", ");
+            }
+            placeholders.append("?");
+        }
+        String sql = RouteSql.DELETE_BY_IDS_TEMPLATE.formatted(placeholders);
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            for (int i = 0; i < ids.size(); i++) {
+                statement.setLong(i + 1, ids.get(i));
+            }
+            return statement.executeUpdate();
+        }
+    }
+
+    public int deleteAll() throws SQLException {
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(RouteSql.DELETE_ALL)) {
+            return statement.executeUpdate();
+        }
+    }
+
+    private static void bindLocation(PreparedStatement statement, Location from) throws SQLException {
+        if (from == null) {
+            statement.setNull(5, java.sql.Types.DOUBLE);
+            statement.setNull(6, java.sql.Types.INTEGER);
+            statement.setNull(7, java.sql.Types.DOUBLE);
+            return;
+        }
+        statement.setDouble(5, from.getX());
+        statement.setInt(6, from.getY());
+        statement.setDouble(7, from.getZ());
+    }
+
+    private static Route mapRoute(ResultSet resultSet) throws SQLException {
+        long id = resultSet.getLong("id");
+        String name = resultSet.getString("name");
+        LocalDateTime creationDate = resultSet.getTimestamp("creation_date").toLocalDateTime();
+        long distance = resultSet.getLong("distance");
+        Coordinates coordinates = new Coordinates(
+                resultSet.getInt("coords_x"),
+                resultSet.getInt("coords_y")
+        );
+
+        Double fromX = (Double) resultSet.getObject("loc_from_x");
+        Integer fromY = (Integer) resultSet.getObject("loc_from_y");
+        Double fromZ = (Double) resultSet.getObject("loc_from_z");
+        Location from = null;
+        if (fromX != null && fromY != null && fromZ != null) {
+            from = new Location(fromX, fromY, fromZ);
+        }
+
+        Address to = new Address(
+                resultSet.getInt("addr_to_x"),
+                resultSet.getInt("addr_to_y"),
+                resultSet.getLong("addr_to_z"),
+                resultSet.getString("addr_to_name")
+        );
+
+        return new Route(id, name, coordinates, creationDate, from, to, distance);
+    }
+}

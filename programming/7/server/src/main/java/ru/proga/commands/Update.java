@@ -37,7 +37,10 @@ public class Update extends AbstractCommand{
             if (!newRoute.validate()) {
                 return new Response("Ошибка: валидация не пройдена.");
             }
-            collectionManager.update(id, newRoute);
+            boolean updated = collectionManager.update(id, newRoute);
+            if (!updated) {
+                return new Response("Ошибка: не удалось обновить элемент в БД.");
+            }
             return new Response("Элемент с ID " + id + " успешно обновлен.");
         } catch (NumberFormatException e) {
             return new Response("Ошибка: ID должен быть числом.");

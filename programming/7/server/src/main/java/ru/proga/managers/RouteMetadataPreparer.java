@@ -8,18 +8,11 @@ import java.time.LocalDateTime;
  * Отвечает только за подготовку автоматически генерируемых полей Route.
  */
 public class RouteMetadataPreparer {
-    private final CollectionManager collectionManager;
-
     public RouteMetadataPreparer(CollectionManager collectionManager) {
-        this.collectionManager = collectionManager;
     }
 
     public void prepareForCreate(Route route) {
-        long newId = collectionManager.getCollection().stream()
-                .mapToLong(Route::getId)
-                .max()
-                .orElse(0L) + 1L;
-        route.setId(newId);
+        // ID теперь генерируется БД (sequence route_id_seq), поэтому здесь его не задаем.
         route.setCreationDate(LocalDateTime.now());
     }
 }

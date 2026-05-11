@@ -24,13 +24,27 @@ public class Add extends AbstractCommand {
 
         Route route = request.getObject();
 
-        if (!route.validate()) {
+        if (!isPayloadValid(route)) {
             result.append("Ошибка: маршрут не прошел валидацию.");
             return new Response(result.toString());
         }
 
-        collectionManager.addToCollection(route);
+        boolean added = collectionManager.addToCollection(route);
+        if (!added) {
+            return new Response("Ошибка: маршрут не был добавлен в БД.");
+        }
         result.append("Маршрут успешно добавлен.");
         return new Response(result.toString());
+    }
+
+    private boolean isPayloadValid(Route route) {
+        return route.getName() != null
+                && !route.getName().isEmpty()
+                && route.getCoordinates() != null
+                && route.getCoordinates().validate()
+                && (route.getFrom() == null || route.getFrom().validate())
+                && route.getTo() != null
+                && route.getTo().validate()
+                && route.getDistance() > 1;
     }
 }
