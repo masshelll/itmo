@@ -32,7 +32,9 @@ public class Update extends AbstractCommand{
                     return r;
                 }
                 if (existing.getOwnerId() != request.getAuthenticatedUserId()) {
-                    Response r = new Response("Ошибка: можно изменять только свои маршруты.");
+                    Response r = new Response(
+                            "Ошибка: это чужой маршрут (owner_id=" + existing.getOwnerId()
+                                    + "). Изменять можно только объекты, которые вы создавали сами.");
                     r.setSuccess(false);
                     return r;
                 }
@@ -42,9 +44,18 @@ public class Update extends AbstractCommand{
             if (!isPayloadValid(newRoute)) {
                 return new Response("Ошибка: валидация не пройдена.");
             }
+            Route existingFull = collectionManager.getById(id);
+            if (existingFull == null) {
+                return new Response("Ошибка: маршрут с id=" + id + " не найден.");
+            }
+            if (existingFull.getOwnerId() != request.getAuthenticatedUserId()) {
+                return new Response(
+                        "Ошибка: это чужой маршрут (owner_id=" + existingFull.getOwnerId()
+                                + "). Изменять можно только объекты, которые вы создавали сами.");
+            }
             boolean updated = collectionManager.update(id, newRoute, request.getAuthenticatedUserId());
             if (!updated) {
-                return new Response("Ошибка: элемент с id=" + id + " не найден в БД. Выполни show и используй существующий id.");
+                return new Response("Ошибка: не удалось сохранить изменения в БД для id=" + id + ".");
             }
             return new Response("Элемент с ID " + id + " успешно обновлен.");
         } catch (NumberFormatException e) {

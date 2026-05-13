@@ -2,6 +2,7 @@ package ru.proga.bootstrap;
 
 import ru.proga.commands.Add;
 import ru.proga.commands.AddIfMin;
+import ru.proga.commands.CheckId;
 import ru.proga.commands.Clear;
 import ru.proga.commands.FilterLessThanDistance;
 import ru.proga.commands.GroupCountingByCoordinates;
@@ -28,6 +29,7 @@ public class ServerCommandRegistrar {
     public void registerDefaultCommands(CommandManager commandManager, CollectionManager collectionManager, PrintManager printer, UserRepository userRepository) {
         commandManager.register(new Register(userRepository, printer));
         commandManager.register(new Login(userRepository, printer));
+        commandManager.register(new CheckId(printer));
         commandManager.register(new Show(collectionManager, printer));
         commandManager.register(new Add(collectionManager, printer));
         commandManager.register(new Update(collectionManager, printer));

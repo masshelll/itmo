@@ -5,7 +5,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
 /**
- * Хеширование пароля SHA-1 в hex (40 символов), как требует задание.
+ * Хеширование пароля SHA-1 в hex (40 символов).
  */
 public final class PasswordHasher {
     private PasswordHasher() {

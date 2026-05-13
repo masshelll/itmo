@@ -35,7 +35,7 @@ public class ServerLifecycle {
 
     public void startTcpServer(int port, ServerComponents components) {
         components.printer().println("Сервер готов к приему команд. Порт: " + port);
-        TCPServer tcpServer = new TCPServer(port, components.commandManager(), components.printer());
+        TCPServer tcpServer = new TCPServer(port, components.commandManager());
         try {
             tcpServer.start();
         } catch (IOException e) {

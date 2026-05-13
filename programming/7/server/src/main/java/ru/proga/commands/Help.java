@@ -20,6 +20,9 @@ public class Help extends AbstractCommand{
     public Response execute(Request request) {
         StringBuilder serverCommandsBuilder = new StringBuilder();
         for (AbstractCommand command : commandManager.getCommands().values()) {
+            if (command.excludeFromHelp()) {
+                continue;
+            }
             serverCommandsBuilder.append(System.lineSeparator())
                     .append(command.getName())
                     .append(" : ")

@@ -56,8 +56,7 @@ public class ClientCommandManager {
                 return List.of();
             }
             try {
-                long id = Long.parseLong(argument.trim());
-                Request probe = new Request("update", String.valueOf(id), null);
+                Request probe = new Request("update", argument.trim(), null);
                 credentials.applyTo(probe);
                 Response probeResponse = updateProbeSender.sendProbe(probe);
                 if (probeResponse.getSuccess() == null) {
@@ -74,9 +73,6 @@ public class ClientCommandManager {
                     }
                     return List.of();
                 }
-            } catch (NumberFormatException e) {
-                printer.println("Ошибка: id должен быть числом.");
-                return List.of();
             } catch (IOException e) {
                 printer.println("Ошибка подключения к серверу: " + e.getMessage());
                 return List.of();
@@ -115,7 +111,6 @@ public class ClientCommandManager {
                 printer,
                 ClientCommandManager::buildLoginRequest
         ));
-
         putNoArg("help", "Показать справку по командам", printer);
         putNoArg("info", "Информация о коллекции", printer);
         putNoArg("show", "Показать элементы коллекции", printer);
@@ -123,6 +118,16 @@ public class ClientCommandManager {
         putNoArg("history", "Показать историю команд", printer);
         putNoArg("group_counting_by_coordinates", "Сгруппировать элементы по coordinates", printer);
         putNoArg("print_field_ascending_distance", "Вывести distance по возрастанию", printer);
+        putArgPassthrough("remove_by_id", "Удалить элемент по id", printer);
+        putArgPassthrough("filter_less_than_distance", "Элементы с distance меньше заданного", printer);
+
+        commands.put("check_id", new DelegatingClientCommand(
+                "check_id",
+                "Показать свой числовой id (совпадает с owner_id ваших маршрутов)",
+                null,
+                printer,
+                (arg, cm, pr) -> new Request("check_id", null, null)
+        ));
 
         commands.put("add", new DelegatingClientCommand(
                 "add",
@@ -156,21 +161,6 @@ public class ClientCommandManager {
                 ClientCommandManager::buildUpdateRequest
         ));
 
-        commands.put("remove_by_id", new DelegatingClientCommand(
-                "remove_by_id",
-                "Удалить элемент по id",
-                null,
-                printer,
-                ClientCommandManager::buildRemoveByIdRequest
-        ));
-        commands.put("filter_less_than_distance", new DelegatingClientCommand(
-                "filter_less_than_distance",
-                "Элементы с distance меньше заданного",
-                null,
-                printer,
-                ClientCommandManager::buildFilterLessThanDistanceRequest
-        ));
-
         commands.put("execute_script", new ExecuteScript(consoleManager, printer, this));
     }
 
@@ -184,9 +174,19 @@ public class ClientCommandManager {
         ));
     }
 
+    private void putArgPassthrough(String name, String description, PrintManager printer) {
+        commands.put(name, new DelegatingClientCommand(
+                name,
+                description,
+                null,
+                printer,
+                (arg, cm, pr) -> new Request(name, arg == null ? null : arg.trim(), null)
+        ));
+    }
+
     private static Request buildRegisterRequest(String argument, ConsoleManager consoleManager, PrintManager printer) {
         if (argument == null || argument.isBlank()) {
-            printer.println("Ошибка: укажите логин и пароль. Пример: register anna secret123");
+            printer.println("Ошибка: укажите логин и пароль.");
             return null;
         }
         String[] parts = argument.trim().split("\\s+", 2);
@@ -221,41 +221,7 @@ public class ClientCommandManager {
             printer.println("Ошибка: укажите id. Пример: update 5");
             return null;
         }
-        try {
-            long id = Long.parseLong(argument.trim());
-            Route route = consoleManager.askRoute();
-            return new Request("update", String.valueOf(id), route);
-        } catch (NumberFormatException e) {
-            printer.println("Ошибка: id должен быть числом.");
-            return null;
-        }
-    }
-
-    private static Request buildRemoveByIdRequest(String argument, ConsoleManager consoleManager, PrintManager printer) {
-        if (argument == null || argument.trim().isEmpty()) {
-            printer.println("Ошибка: Вы не указали ID. Пример: remove_by_id 5");
-            return null;
-        }
-        try {
-            long id = Long.parseLong(argument.trim());
-            return new Request("remove_by_id", String.valueOf(id), null);
-        } catch (NumberFormatException e) {
-            printer.println("Ошибка: ID должен быть числом.");
-            return null;
-        }
-    }
-
-    private static Request buildFilterLessThanDistanceRequest(String argument, ConsoleManager consoleManager, PrintManager printer) {
-        if (argument == null || argument.trim().isEmpty()) {
-            printer.println("Ошибка: Вы не указали дистанцию. Пример: filter_less_than_distance 100");
-            return null;
-        }
-        try {
-            long limitDistance = Long.parseLong(argument.trim());
-            return new Request("filter_less_than_distance", String.valueOf(limitDistance), null);
-        } catch (NumberFormatException e) {
-            printer.println("Ошибка: Дистанция должна быть целым числом");
-            return null;
-        }
+        Route route = consoleManager.askRoute();
+        return new Request("update", argument.trim(), route);
     }
 }

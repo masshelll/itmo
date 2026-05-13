@@ -27,6 +27,13 @@ public abstract class AbstractCommand implements Command{
         return description;
     }
 
+    /**
+     * Если {@code true}, команда не включается в вывод справки {@code help}.
+     */
+    public boolean excludeFromHelp() {
+        return false;
+    }
+
     public void setPrinter(PrintManager printer) {
         this.printer = printer;
     }

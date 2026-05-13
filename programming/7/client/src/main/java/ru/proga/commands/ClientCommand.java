@@ -4,8 +4,6 @@ import ru.proga.common.network.Request;
 import ru.proga.managers.ConsoleManager;
 import ru.proga.managers.PrintManager;
 
-import java.util.Scanner;
-
 public abstract class ClientCommand {
     private final String name;
     private final String description;

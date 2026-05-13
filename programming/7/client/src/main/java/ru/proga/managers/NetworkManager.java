@@ -12,7 +12,7 @@ public class NetworkManager implements AutoCloseable {
     private static final int TEN_MS = 10;
     private static final int RECONNECT_ATTEMPTS = 3;
     private static final int RECONNECT_MS = 2000;
-    private static final int COUNTDOWN_SECONDS = 3;
+    private static final int RECONNECT_SECONDS = RECONNECT_MS / 1000;
     private SocketChannel channel;
     private String host;
     private int port;
@@ -45,11 +45,14 @@ public class NetworkManager implements AutoCloseable {
             } catch (IOException e) {
                 lastException = e;
                 if (attempt < RECONNECT_ATTEMPTS) {
+                    int attemptsLeft = RECONNECT_ATTEMPTS - attempt;
+                    printer.println("Подключиться не удалось (попытка " + attempt + "/" + RECONNECT_ATTEMPTS
+                            + "). Осталось попыток: " + attemptsLeft + ". Повтор через " + RECONNECT_SECONDS + " сек.");
                     sleepReconnect();
                 }
             }
         }
-        printCountdownBeforeFailure();
+        printer.println("Подключиться к серверу не удалось после " + RECONNECT_ATTEMPTS + " попыток.");
         throw new IOException("Не удалось подключиться к серверу после " + RECONNECT_ATTEMPTS + " попыток.", lastException);
     }
 
@@ -143,19 +146,6 @@ public class NetworkManager implements AutoCloseable {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IOException("Прерывание во время ожидания повторного подключения.", e);
-        }
-    }
-
-    private void printCountdownBeforeFailure() throws IOException {
-        printer.println("Подключение не удалось. Завершение через:");
-        for (int i = COUNTDOWN_SECONDS; i >= 1; i--) {
-            printer.println(i);
-            try {
-                Thread.sleep(1000);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw new IOException("Прерывание во время обратного отсчета перед ошибкой подключения.", e);
-            }
         }
     }
 

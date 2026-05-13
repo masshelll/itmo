@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 
 /**
  * Менеджер коллекции маршрутов.
- * Управляет коллекцией TreeSet<Route>, предоставляет методы для добавления,
+ * Управляет коллекцией, предоставляет методы для добавления,
  * удаления, обновления и анализа элементов коллекции.
  */
 public class CollectionManager {
@@ -75,7 +75,6 @@ public class CollectionManager {
                 Route persisted = routeRepository.insert(route, ownerId);
                 return collection.add(persisted);
             } catch (SQLException e) {
-                printer.println("Ошибка добавления маршрута в БД: " + e.getMessage());
                 return false;
             }
         });
@@ -95,14 +94,13 @@ public class CollectionManager {
                         return false;
                     }
                 } catch (SQLException e) {
-                    printer.println("Ошибка удаления маршрута из БД: " + e.getMessage());
                     return false;
                 }
             }
             boolean removedFromMemory = collection.removeIf(route -> route.getId() == id
                     && (routeRepository == null || route.getOwnerId() == ownerId));
             if (!removedFromMemory && routeRepository != null) {
-                resyncFromRepositorySafely("remove_by_id");
+                resyncFromRepositorySafely();
             }
             return removedFromMemory;
         });
@@ -131,11 +129,10 @@ public class CollectionManager {
                         return 0;
                     }
                     if (deletedCount != idsToRemove.size()) {
-                        resyncFromRepositorySafely("remove_greater");
+                        resyncFromRepositorySafely();
                         return deletedCount;
                     }
                 } catch (SQLException e) {
-                    printer.println("Ошибка удаления маршрутов из БД: " + e.getMessage());
                     return 0;
                 }
             }
@@ -162,7 +159,6 @@ public class CollectionManager {
                 try {
                     Optional<LocalDateTime> creationDateInDb = routeRepository.findCreationDateByIdAndOwner(id, ownerId);
                     if (creationDateInDb.isEmpty()) {
-                        printer.println("Предупреждение: маршрут с id=" + id + " отсутствует в БД или не принадлежит пользователю.");
                         loadFromRepository();
                         return false;
                     }
@@ -172,12 +168,10 @@ public class CollectionManager {
                     newRoute.setOwnerId(ownerId);
                     boolean updated = routeRepository.update(newRoute, ownerId);
                     if (!updated) {
-                        printer.println("Предупреждение: UPDATE не затронул строку с id=" + id + ". Выполняется синхронизация.");
                         loadFromRepository();
                         return false;
                     }
                 } catch (SQLException e) {
-                    printer.println("Ошибка обновления маршрута в БД: " + e.getMessage());
                     return false;
                 }
             } else {
@@ -227,7 +221,6 @@ public class CollectionManager {
                 try {
                     routeRepository.deleteAllByOwner(ownerId);
                 } catch (SQLException e) {
-                    printer.println("Ошибка очистки коллекции в БД: " + e.getMessage());
                     return false;
                 }
             }
@@ -252,17 +245,6 @@ public class CollectionManager {
                 .toList());
     }
 
-    /**
-     * Выводит информацию о коллекции: тип, дату инициализации и количество элементов.
-     */
-    public void infoCollection(){
-        withReadLock(() -> {
-            printer.println("Тип коллекции: " + collection.getClass().getName());
-            printer.println("Дата инициализации: " + initializationDate);
-            printer.println("Количество элементов в коллекции: " + collection.size());
-        });
-    }
-
     public void loadFromRepository() throws SQLException {
         writeLock.lock();
         try {
@@ -276,10 +258,9 @@ public class CollectionManager {
         }
     }
 
-    private void resyncFromRepositorySafely(String operationName) {
+    private void resyncFromRepositorySafely() {
         try {
             loadFromRepository();
-            printer.println("Коллекция пересинхронизирована из БД после операции: " + operationName + ".");
         } catch (SQLException e) {
             printer.println("Ошибка пересинхронизации коллекции из БД: " + e.getMessage());
         }

@@ -66,7 +66,6 @@ public class ConsoleManager {
                 int val = Integer.parseInt(line);
                 if (min != null && val <= min) {
                     printer.println("Ошибка: число должно быть больше " + min);
-                    printer.println("Ошибка: число должно быть больше " + min);
                     if (isScriptMode) {
                         throw new IllegalArgumentException("Неверное значение поля в скрипте");
                     }

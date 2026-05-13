@@ -4,7 +4,6 @@ import ru.proga.common.network.Request;
 import ru.proga.common.network.Response;
 import ru.proga.logging.ServerLogger;
 import ru.proga.managers.CommandManager;
-import ru.proga.managers.PrintManager;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -24,19 +23,13 @@ import java.util.concurrent.Future;
 public class TCPServer {
     private static final int RESPONSE_POOL_SIZE = 4;
     private final int port;
-    private final PrintManager printer;
     private final CommandManager commandManager;
     private final ForkJoinPool requestProcessingPool;
     private final ExecutorService responseSendingPool;
 
     public TCPServer(int port, CommandManager commandManager) {
-        this(port, commandManager, new PrintManager());
-    }
-
-    public TCPServer(int port, CommandManager commandManager, PrintManager printer) {
         this.port = port;
         this.commandManager = commandManager;
-        this.printer = printer;
         this.requestProcessingPool = new ForkJoinPool();
         this.responseSendingPool = Executors.newFixedThreadPool(RESPONSE_POOL_SIZE);
     }
@@ -65,7 +58,6 @@ public class TCPServer {
             while (true) {
                 Request request = readRequest(input);
                 if (request == null) {
-                    printer.println("Клиент завершил соединение.");
                     break;
                 }
                 ServerLogger.logRequestReceived(request.getCommandName());
@@ -74,8 +66,7 @@ public class TCPServer {
                 ServerLogger.logResponseSent();
             }
         } catch (IOException e) {
-            printer.println("Ошибка соединения с клиентом: " + e.getMessage());
-            ServerLogger.logError("Ошибка соединения с клиентом.", e);
+            ServerLogger.logError("Соединение с клиентом: " + e.getMessage(), e);
         }
     }
 

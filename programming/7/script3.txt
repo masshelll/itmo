@@ -1,0 +1,2 @@
+remove_by_id 2
+execute_script script3.txt
