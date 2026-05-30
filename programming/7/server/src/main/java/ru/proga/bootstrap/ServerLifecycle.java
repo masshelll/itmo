@@ -6,7 +6,7 @@ import java.io.IOException;
 import java.util.Scanner;
 
 /**
- * Управляет жизненным циклом сервера: консоль администратора, shutdown hook и запуск TCP.
+ * Управляет жизненным циклом сервера.
  */
 public class ServerLifecycle {
 

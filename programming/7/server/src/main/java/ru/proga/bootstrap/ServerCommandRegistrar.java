@@ -19,7 +19,7 @@ import ru.proga.commands.Update;
 import ru.proga.managers.CollectionManager;
 import ru.proga.managers.CommandManager;
 import ru.proga.managers.PrintManager;
-import ru.proga.persistence.UserRepository;
+import ru.proga.bd.UserRepository;
 
 /**
  * Отдельный класс регистрации всех серверных команд.

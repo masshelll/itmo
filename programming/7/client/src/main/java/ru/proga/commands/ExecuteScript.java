@@ -73,7 +73,7 @@ public class ExecuteScript extends ClientCommand {
                     printer.println("Выполнение скрипта прервано: " + e.getMessage());
                     break;
                 } catch (ru.proga.exceptions.ExitProgramException e) {
-                    printer.println("Скрипт неожиданно оборвался (конец файла).");
+                    printer.println("Скрипт неожиданно оборвался.");
                     break;
                 }
             }

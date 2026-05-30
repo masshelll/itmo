@@ -3,10 +3,10 @@ package ru.proga.bootstrap;
 import ru.proga.managers.CollectionManager;
 import ru.proga.managers.CommandManager;
 import ru.proga.managers.PrintManager;
-import ru.proga.persistence.DatabaseConfig;
-import ru.proga.persistence.DatabaseManager;
-import ru.proga.persistence.RouteRepository;
-import ru.proga.persistence.UserRepository;
+import ru.proga.bd.DatabaseConfig;
+import ru.proga.bd.DatabaseManager;
+import ru.proga.bd.RouteRepository;
+import ru.proga.bd.UserRepository;
 
 import java.sql.SQLException;
 

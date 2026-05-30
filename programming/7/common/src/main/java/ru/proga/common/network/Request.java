@@ -10,11 +10,8 @@ public class Request implements Serializable {
     private String commandName;
     private String argument;
     private Route object;
-    /** Логин пользователя (в каждом запросе, кроме исключений на сервере). */
     private String login;
-    /** Пароль в открытом виде по сети (как в формулировке задания); на сервере хешируется для проверки. */
     private String password;
-    /** Заполняется на сервере после успешной аутентификации. */
     private int authenticatedUserId;
 
     public Request() {

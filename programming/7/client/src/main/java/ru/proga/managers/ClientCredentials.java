@@ -3,7 +3,7 @@ package ru.proga.managers;
 import ru.proga.common.network.Request;
 
 /**
- * Логин и пароль текущего пользователя клиента (добавляются к каждому запросу, кроме register/login).
+ * Логин и пароль текущего пользователя клиента
  */
 public class ClientCredentials {
     private String login;
@@ -29,5 +29,10 @@ public class ClientCredentials {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public boolean isAuthenticated() {
+        return login != null && !login.isBlank()
+                && password != null && !password.isBlank();
     }
 }

@@ -3,7 +3,7 @@ package ru.proga.managers;
 import ru.proga.commands.AbstractCommand;
 import ru.proga.common.network.Request;
 import ru.proga.common.network.Response;
-import ru.proga.persistence.UserRepository;
+import ru.proga.bd.UserRepository;
 
 import java.sql.SQLException;
 import java.util.List;

@@ -12,7 +12,6 @@ public class RouteMetadataPreparer {
     }
 
     public void prepareForCreate(Route route) {
-        // ID теперь генерируется БД (sequence route_id_seq), поэтому здесь его не задаем.
         route.setCreationDate(LocalDateTime.now());
     }
 }

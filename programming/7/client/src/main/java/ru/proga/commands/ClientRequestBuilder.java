@@ -5,7 +5,7 @@ import ru.proga.managers.ConsoleManager;
 import ru.proga.managers.PrintManager;
 
 /**
- * Сборка {@link Request} на клиенте (без серверной логики).
+ * Сборка {@link Request} на клиенте.
  */
 @FunctionalInterface
 public interface ClientRequestBuilder {

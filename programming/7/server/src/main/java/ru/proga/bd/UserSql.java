@@ -1,4 +1,4 @@
-package ru.proga.persistence;
+package ru.proga.bd;
 
 /**
  * SQL-константы для таблицы users.

@@ -5,20 +5,10 @@ import ru.proga.common.network.Response;
 import ru.proga.logging.ServerLogger;
 import ru.proga.managers.CommandManager;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
+import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ForkJoinPool;
-import java.util.concurrent.Future;
+import java.util.concurrent.*;
 
 public class TCPServer {
     private static final int RESPONSE_POOL_SIZE = 4;
@@ -43,6 +33,7 @@ public class TCPServer {
                 ServerLogger.logNewConnection(String.valueOf(clientSocket.getRemoteSocketAddress()));
                 Thread readThread = new Thread(() -> handleClient(clientSocket));
                 readThread.start();
+
             }
         } finally {
             requestProcessingPool.shutdown();

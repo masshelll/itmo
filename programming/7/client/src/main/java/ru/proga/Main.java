@@ -23,20 +23,18 @@ public class Main {
         ClientCommandManager clientCommandManager = new ClientCommandManager(credentials, consoleManager, printer);
 
         String host = (args.length > 0) ? args[0] : "localhost";
-        int port = (args.length > 1) ? Integer.parseInt(args[1]) : 1515;
+        int port = (args.length > 1) ? Integer.parseInt(args[1]) : 50458;
 
         try (NetworkManager networkManager = new NetworkManager()) {
             try {
                 networkManager.connect(host, port);
+                printer.println("Подключение к серверу " + host + ":" + port + " установлено.");
             } catch (IOException e) {
-                printer.println("Сервер недоступен при запуске. Можно продолжать: клиент переподключится при следующем запросе.");
+                printer.println("Сервер недоступен при запуске (" + host + ":" + port + ").");
+                printer.println("Запустите сервер и выполните login или register.");
             }
 
-            try {
-                runStartupSession(networkManager, scanner, printer, credentials);
-            } catch (IOException | ClassNotFoundException e) {
-                printer.println("Вход не завершён: сервер пока недоступен.");
-            }
+            runStartupSession(networkManager, scanner, printer, credentials, clientCommandManager);
 
             clientCommandManager.setUpdateProbeSender(networkManager::sendAndReceive);
             printer.println("Команды коллекции (exit — выход).");
@@ -96,71 +94,52 @@ public class Main {
     }
 
     /**
-     * Стартовая авторизация без отдельной команды проверки логина.
-     * Сначала пробуем login; при неуспехе предлагаем register с теми же данными.
+     * Стартовая авторизация: пользователь вводит {@code login} или {@code register} с аргументами.
      */
     private static void runStartupSession(
             NetworkManager networkManager,
             Scanner scanner,
             PrintManager printer,
-            ClientCredentials credentials
-    ) throws IOException, ClassNotFoundException {
-        printer.println("Вход или регистрация.");
-        while (true) {
-            String login = askNonEmpty(scanner, printer, "Логин: ", "Логин не может быть пустым.");
-            String password = askNonEmpty(scanner, printer, "Пароль: ", "Пароль не может быть пустым.");
-            if (login == null || password == null) {
-                return;
-            }
-
-            Request loginReq = new Request("login", null, null);
-            loginReq.setLogin(login);
-            loginReq.setPassword(password);
-            Response loginResp = networkManager.sendAndReceive(loginReq);
-            if (loginResp.getMessage() != null && !loginResp.getMessage().isBlank()) {
-                printer.println(loginResp.getMessage());
-            }
-            if (Boolean.TRUE.equals(loginResp.getSuccess())) {
-                credentials.setLogin(login);
-                credentials.setPassword(password);
-                return;
-            }
-
-            printer.print("Выполнить регистрацию с этим логином и паролем? (y/N): ");
+            ClientCredentials credentials,
+            ClientCommandManager clientCommandManager
+    ) {
+        clientCommandManager.printAuthCommandsHelp();
+        while (!credentials.isAuthenticated()) {
+            printer.print("> ");
             if (!scanner.hasNextLine()) {
                 return;
             }
-            String answer = scanner.nextLine().trim().toLowerCase();
-            if (!"y".equals(answer) && !"yes".equals(answer) && !"д".equals(answer)) {
+            String input = scanner.nextLine().trim();
+            if (input.isEmpty()) {
                 continue;
             }
 
-            Request registerReq = new Request("register", null, null);
-            registerReq.setLogin(login);
-            registerReq.setPassword(password);
-            Response registerResp = networkManager.sendAndReceive(registerReq);
-            if (registerResp.getMessage() != null && !registerResp.getMessage().isBlank()) {
-                printer.println(registerResp.getMessage());
-            }
-            if (Boolean.TRUE.equals(registerResp.getSuccess())) {
-                credentials.setLogin(login);
-                credentials.setPassword(password);
-                return;
-            }
-        }
-    }
+            String[] tokens = input.split(" ", 2);
+            String commandName = tokens[0].toLowerCase();
+            String argument = (tokens.length > 1) ? tokens[1].trim() : null;
 
-    private static String askNonEmpty(Scanner scanner, PrintManager printer, String prompt, String emptyError) {
-        while (true) {
-            printer.print(prompt);
-            if (!scanner.hasNextLine()) {
-                return null;
+            if (!"register".equals(commandName) && !"login".equals(commandName)) {
+                printer.println("Доступны только команды register и login.");
+                continue;
             }
-            String value = scanner.nextLine().trim();
-            if (!value.isEmpty()) {
-                return value;
+
+            List<Request> requests = clientCommandManager.buildRequests(commandName, argument);
+            for (Request request : requests) {
+                try {
+                    Response response = networkManager.sendAndReceive(request);
+                    if (response.getMessage() != null && !response.getMessage().isBlank()) {
+                        printer.println(response.getMessage());
+                    }
+                    if (Boolean.TRUE.equals(response.getSuccess())) {
+                        credentials.setLogin(request.getLogin());
+                        credentials.setPassword(request.getPassword());
+                    }
+                } catch (IOException e) {
+                    printer.println("Ошибка подключения: " + e.getMessage());
+                } catch (ClassNotFoundException e) {
+                    printer.println("Ошибка ответа сервера: " + e.getMessage());
+                }
             }
-            printer.println(emptyError);
         }
     }
 }

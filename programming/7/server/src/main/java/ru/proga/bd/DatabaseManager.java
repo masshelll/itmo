@@ -1,11 +1,11 @@
-package ru.proga.persistence;
+package ru.proga.bd;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
 /**
- * Минимальный менеджер подключения к БД.
+ * Менеджер подключения к БД.
  */
 public class DatabaseManager {
     private final DatabaseConfig config;

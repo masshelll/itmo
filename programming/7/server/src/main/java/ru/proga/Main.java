@@ -18,7 +18,7 @@ public class Main {
             lifecycle.startAdminConsole(components);
             lifecycle.startTcpServer(config.port(), components);
         } catch (IllegalStateException e) {
-            System.err.println("Критическая ошибка запуска сервера: " + e.getMessage());
+            System.err.println("Ошибка запуска сервера: " + e.getMessage());
             if (e.getCause() != null) {
                 System.err.println("Причина: " + e.getCause().getMessage());
             }

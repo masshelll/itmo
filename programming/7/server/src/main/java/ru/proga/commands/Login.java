@@ -3,12 +3,12 @@ package ru.proga.commands;
 import ru.proga.common.network.Request;
 import ru.proga.common.network.Response;
 import ru.proga.managers.PrintManager;
-import ru.proga.persistence.UserRepository;
+import ru.proga.bd.UserRepository;
 
 import java.sql.SQLException;
 
 /**
- * Проверка логина и пароля (без изменения состояния на сервере).
+ * Проверка логина и пароля.
  */
 public class Login extends AbstractCommand {
     private final UserRepository userRepository;

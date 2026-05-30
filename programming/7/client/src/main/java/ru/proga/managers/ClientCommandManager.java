@@ -27,10 +27,23 @@ public class ClientCommandManager {
 
     /**
      * Если задан, перед интерактивным вводом полей для {@code update} отправляется пробный запрос на сервер
-     * (существование id и право владельца).
+     * (существование id).
      */
     public void setUpdateProbeSender(UpdateProbeSender updateProbeSender) {
         this.updateProbeSender = updateProbeSender;
+    }
+
+    public void printAuthCommandsHelp() {
+        printer.println("Вход или регистрация. Доступные команды:");
+        printCommandHelp("register");
+        printCommandHelp("login");
+    }
+
+    private void printCommandHelp(String name) {
+        ClientCommand command = commands.get(name);
+        if (command != null) {
+            printer.println("  " + command.getName() + " — " + command.getDescription());
+        }
     }
 
     public List<Request> buildRequests(String commandName, String argument) {
@@ -99,17 +112,17 @@ public class ClientCommandManager {
     private void registerDefaults(ConsoleManager consoleManager, PrintManager printer) {
         commands.put("register", new DelegatingClientCommand(
                 "register",
-                "Зарегистрировать пользователя: register <логин> <пароль>",
-                null,
+                "Зарегистрировать пользователя",
+                consoleManager,
                 printer,
-                ClientCommandManager::buildRegisterRequest
+                (arg, cm, pr) -> buildAuthRequest("register", arg, cm, pr)
         ));
         commands.put("login", new DelegatingClientCommand(
                 "login",
-                "Проверить логин и пароль: login <логин> <пароль>",
-                null,
+                "Войти в систему",
+                consoleManager,
                 printer,
-                ClientCommandManager::buildLoginRequest
+                (arg, cm, pr) -> buildAuthRequest("login", arg, cm, pr)
         ));
         putNoArg("help", "Показать справку по командам", printer);
         putNoArg("info", "Информация о коллекции", printer);
@@ -184,35 +197,39 @@ public class ClientCommandManager {
         ));
     }
 
-    private static Request buildRegisterRequest(String argument, ConsoleManager consoleManager, PrintManager printer) {
-        if (argument == null || argument.isBlank()) {
+    private static Request buildAuthRequest(
+            String commandName,
+            String argument,
+            ConsoleManager consoleManager,
+            PrintManager printer
+    ) {
+        String login;
+        String password;
+        if (argument != null && !argument.isBlank()) {
+            String[] parts = argument.trim().split("\\s+", 2);
+            if (parts.length >= 2) {
+                login = parts[0];
+                password = parts[1];
+            } else if (consoleManager != null && consoleManager.isScriptMode()) {
+                printer.println("Ошибка: в скрипте укажите логин и пароль в одной строке.");
+                return null;
+            } else if (consoleManager != null) {
+                login = consoleManager.askLogin();
+                password = consoleManager.askPassword();
+            } else {
+                printer.println("Ошибка: нужны логин и пароль.");
+                return null;
+            }
+        } else if (consoleManager != null) {
+            login = consoleManager.askLogin();
+            password = consoleManager.askPassword();
+        } else {
             printer.println("Ошибка: укажите логин и пароль.");
             return null;
         }
-        String[] parts = argument.trim().split("\\s+", 2);
-        if (parts.length < 2) {
-            printer.println("Ошибка: нужны логин и пароль через пробел.");
-            return null;
-        }
-        Request request = new Request("register", null, null);
-        request.setLogin(parts[0]);
-        request.setPassword(parts[1]);
-        return request;
-    }
-
-    private static Request buildLoginRequest(String argument, ConsoleManager consoleManager, PrintManager printer) {
-        if (argument == null || argument.isBlank()) {
-            printer.println("Ошибка: укажите логин и пароль.");
-            return null;
-        }
-        String[] parts = argument.trim().split("\\s+", 2);
-        if (parts.length < 2) {
-            printer.println("Ошибка: нужны логин и пароль через пробел.");
-            return null;
-        }
-        Request request = new Request("login", null, null);
-        request.setLogin(parts[0]);
-        request.setPassword(parts[1]);
+        Request request = new Request(commandName, null, null);
+        request.setLogin(login);
+        request.setPassword(password);
         return request;
     }
 

@@ -1,6 +1,6 @@
 package ru.proga.managers;
 
-import ru.proga.persistence.RouteRepository;
+import ru.proga.bd.RouteRepository;
 import ru.proga.utility.Coordinates;
 import ru.proga.utility.Route;
 

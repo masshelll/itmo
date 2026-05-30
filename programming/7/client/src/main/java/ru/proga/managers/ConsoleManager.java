@@ -39,8 +39,20 @@ public class ConsoleManager {
         this.isScriptMode = scriptMode;
     }
 
+    public boolean isScriptMode() {
+        return isScriptMode;
+    }
+
     public Scanner getScanner() {
         return scanner;
+    }
+
+    public String askLogin() {
+        return askString("Логин:", false);
+    }
+
+    public String askPassword() {
+        return askString("Пароль:", false);
     }
 
     private String askString(String message, boolean canBeEmpty) {
@@ -130,15 +142,12 @@ public class ConsoleManager {
     }
 
     public Coordinates askCoordinates() {
-        // Используем askInt для x и y
         int x = askInt("Введите координату X (> -414):", -414, false);
         int y = askInt("Введите координату Y (> -275):", -275, false);
         return new Coordinates(x, y);
     }
 
     public Location askLocation() {
-        // В Location x - Double, y - Integer (могут быть null в ТЗ?)
-        // Если в ТЗ "не может быть null", ставим nullable = false
         Double x = askDouble("Введите X (Double):", false);
         Integer y = askInt("Введите Y (Integer):", null, false);
         double z = askDouble("Введите Z (double):", false);

@@ -6,7 +6,6 @@ import ru.proga.managers.PrintManager;
 
 /**
  * Выводит числовой id текущего пользователя (совпадает с owner_id его маршрутов).
- * Не показывается в {@code help}.
  */
 public class CheckId extends AbstractCommand {
 

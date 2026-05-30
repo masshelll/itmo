@@ -6,7 +6,7 @@ import ru.proga.common.network.Response;
 import java.io.IOException;
 
 /**
- * Отправка предварительного запроса update (без тела маршрута) на сервер.
+ * Отправка предварительного запроса update на сервер.
  */
 @FunctionalInterface
 public interface UpdateProbeSender {
