@@ -1,0 +1,10 @@
+ru\proga\commands\DelegatingClientCommand.class
+ru\proga\Main.class
+ru\proga\managers\ConsoleManager.class
+ru\proga\managers\NetworkManager.class
+ru\proga\commands\ExecuteScript.class
+ru\proga\commands\ClientRequestBuilder.class
+ru\proga\managers\ClientCredentials.class
+ru\proga\commands\ClientCommand.class
+ru\proga\managers\ClientCommandManager.class
+ru\proga\managers\UpdateProbeSender.class

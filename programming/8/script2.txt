@@ -1,0 +1,11 @@
+info
+help
+register u1 p1
+info
+show
+history
+c
+info
+show
+help
+history
