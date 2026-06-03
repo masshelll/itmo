@@ -14,7 +14,10 @@ import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
+import javax.swing.JTextArea;
+import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -30,10 +33,13 @@ public class MainFrame extends JFrame {
     private static final int DEFAULT_HEIGHT = 700;
     private static final int DIVIDER_LOCATION = 520;
     private static final int POLL_INTERVAL_MS = 3000;
+    private static final int STATUS_AREA_ROWS = 4;
+    private static final int STATUS_PANEL_HEIGHT = 88;
 
     private final AppSession session;
     private final JLabel userLabel;
-    private final JLabel statusLabel;
+    private final JTextArea statusArea;
+    private final JScrollPane statusScroll;
     private final RouteTablePanel routeTablePanel;
     private final RouteCanvasPanel routeCanvasPanel;
     private final LocaleSelectorPanel localeSelectorPanel;
@@ -51,7 +57,18 @@ public class MainFrame extends JFrame {
         routeTablePanel.setRoutesDisplayListener(routes -> routeCanvasPanel.setRoutes(routes));
         localeSelectorPanel = new LocaleSelectorPanel();
         userLabel = new JLabel();
-        statusLabel = new JLabel();
+        statusArea = new JTextArea(STATUS_AREA_ROWS, 20);
+        statusArea.setEditable(false);
+        statusArea.setLineWrap(false);
+        statusArea.setWrapStyleWord(false);
+        statusArea.setMargin(new java.awt.Insets(4, 6, 4, 6));
+        statusScroll = new JScrollPane(
+                statusArea,
+                ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED
+        );
+        statusScroll.setPreferredSize(new Dimension(0, STATUS_PANEL_HEIGHT));
+        statusScroll.getHorizontalScrollBar().setUnitIncrement(24);
         exitButton = new JButton();
 
         wireTableCanvasSelection();
@@ -66,6 +83,7 @@ public class MainFrame extends JFrame {
         refreshLocale();
         Localization.addLocaleChangeListener(localeListener);
 
+        setStatusText(Localization.format("main.connected", session.host(), session.port()));
         routeTablePanel.reloadAsync();
         startPolling();
     }
@@ -79,16 +97,18 @@ public class MainFrame extends JFrame {
     }
 
     private void setStatusText(String text) {
-        statusLabel.setText(text != null ? text : "");
+        statusArea.setText(text != null ? text : "");
+        statusArea.setCaretPosition(0);
     }
 
     private void refreshLocale() {
         setTitle(Localization.get("app.title"));
         userLabel.setText(Localization.format("main.user", session.credentials().getLogin()));
         userLabel.setFont(userLabel.getFont().deriveFont(Font.BOLD));
-        statusLabel.setText(Localization.format("main.connected", session.host(), session.port()));
+        statusScroll.setBorder(BorderFactory.createTitledBorder(Localization.get("main.statusOutput")));
         exitButton.setText(Localization.get("main.exit"));
         routeCanvasPanel.setBorder(BorderFactory.createTitledBorder(Localization.get("main.visualization")));
+        routeCanvasPanel.refreshLocale();
         routeTablePanel.refreshLocale();
     }
 
@@ -180,9 +200,7 @@ public class MainFrame extends JFrame {
 
     private JPanel buildBottomBar() {
         JPanel bottom = new JPanel(new BorderLayout(8, 0));
-
-        statusLabel.setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 4));
-        bottom.add(statusLabel, BorderLayout.CENTER);
+        bottom.add(statusScroll, BorderLayout.CENTER);
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         exitButton.addActionListener(e -> dispose());

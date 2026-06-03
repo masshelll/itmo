@@ -3,6 +3,8 @@ package ru.proga.gui.localization;
 import java.text.MessageFormat;
 import java.text.NumberFormat;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.List;
@@ -34,6 +36,21 @@ public final class Localization {
             "locale.hr",
             "locale.en_CA"
     };
+
+    /**
+     * Часовой пояс для каждой поддерживаемой локали (порядок как в {@link #SUPPORTED_LOCALES}).
+     */
+    private static final ZoneId[] LOCALE_TIME_ZONES = {
+            ZoneId.of("Europe/Moscow"),
+            ZoneId.of("Europe/Belgrade"),
+            ZoneId.of("Europe/Zagreb"),
+            ZoneId.of("America/Toronto")
+    };
+
+    /**
+     * Как на сервере сохраняется {@link LocalDateTime} без зоны ({@code LocalDateTime.now()}).
+     */
+    private static final ZoneId STORAGE_ZONE = ZoneId.of("Europe/Moscow");
 
     private static Locale currentLocale = Locale.forLanguageTag("ru-RU");
     private static ResourceBundle bundle = loadBundle(currentLocale);
@@ -104,16 +121,46 @@ public final class Localization {
     }
 
     /**
-     * Форматирование даты и времени по правилам текущей локали.
+     * Часовой пояс отображения для текущей локали интерфейса.
+     */
+    public static ZoneId displayTimeZone() {
+        for (int i = 0; i < SUPPORTED_LOCALES.length; i++) {
+            if (SUPPORTED_LOCALES[i].equals(currentLocale)) {
+                return LOCALE_TIME_ZONES[i];
+            }
+        }
+        return LOCALE_TIME_ZONES[0];
+    }
+
+    /**
+     * Форматирование даты и времени: локаль + часовой пояс выбранного языка.
      */
     public static String formatDateTime(LocalDateTime dateTime) {
         if (dateTime == null) {
             return "";
         }
+        ZonedDateTime zoned = toDisplayZonedDateTime(dateTime);
         DateTimeFormatter formatter = DateTimeFormatter
                 .ofLocalizedDateTime(FormatStyle.SHORT, FormatStyle.SHORT)
                 .withLocale(currentLocale);
-        return dateTime.format(formatter);
+        return formatter.format(zoned);
+    }
+
+    /** Полная дата, время и пояс для tooltip. */
+    public static String formatDateTimeFull(LocalDateTime dateTime) {
+        if (dateTime == null) {
+            return "";
+        }
+        ZonedDateTime zoned = toDisplayZonedDateTime(dateTime);
+        DateTimeFormatter formatter = DateTimeFormatter
+                .ofLocalizedDateTime(FormatStyle.LONG, FormatStyle.MEDIUM)
+                .withLocale(currentLocale);
+        String formatted = formatter.format(zoned);
+        return formatted + " (" + zoned.getZone().getId() + ")";
+    }
+
+    private static ZonedDateTime toDisplayZonedDateTime(LocalDateTime dateTime) {
+        return dateTime.atZone(STORAGE_ZONE).withZoneSameInstant(displayTimeZone());
     }
 
     /**

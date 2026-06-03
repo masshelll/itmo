@@ -96,6 +96,7 @@ public class RouteTablePanel extends JPanel {
         table.setSelectionForeground(Color.WHITE);
         table.setGridColor(new Color(220, 220, 220));
         table.setShowGrid(true);
+        table.setToolTipText("");
         table.setDefaultRenderer(Object.class, new javax.swing.table.DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(
@@ -115,6 +116,13 @@ public class RouteTablePanel extends JPanel {
                 } else {
                     cell.setBackground(table.getBackground());
                     cell.setForeground(table.getForeground());
+                }
+                if (cell instanceof JComponent jc) {
+                    if (column == RouteTableModel.CREATION_DATE_COLUMN) {
+                        jc.setToolTipText(tableModel.creationDateTooltip(row));
+                    } else {
+                        jc.setToolTipText(null);
+                    }
                 }
                 return cell;
             }
@@ -225,8 +233,8 @@ public class RouteTablePanel extends JPanel {
 
     private void reloadAsync(boolean silent) {
         loading = true;
-        setControlsEnabled(false);
         if (!silent) {
+            setControlsEnabled(false);
             statusConsumer.accept(Localization.get("table.loading"));
         }
 
@@ -239,13 +247,20 @@ public class RouteTablePanel extends JPanel {
             @Override
             protected void done() {
                 loading = false;
-                setControlsEnabled(true);
+                if (!silent) {
+                    setControlsEnabled(true);
+                }
                 try {
                     CommandController.ShowResult result = get();
                     if (result.success()) {
-                        tableModel.setAllRoutes(result.routes());
-                        applyStreamFromUiQuiet();
-                        if (!silent) {
+                        if (silent) {
+                            tableModel.replaceAllRoutesIfChanged(result.routes());
+                            if (applyStreamFromUiIfChanged()) {
+                                notifyRoutesDisplayed();
+                            }
+                        } else {
+                            tableModel.setAllRoutes(result.routes());
+                            applyStreamFromUiQuiet();
                             if (result.message() == null || result.message().isBlank()) {
                                 statusConsumer.accept(Localization.format(
                                         "table.loaded",
@@ -368,6 +383,22 @@ public class RouteTablePanel extends JPanel {
         boolean ascending = sortOrderCombo.getSelectedIndex() != 1;
         tableModel.applyStreamView(filterColumn, filterValueField.getText(), sortColumn, ascending);
         notifyRoutesDisplayed();
+    }
+
+    /** @return {@code true}, если отображаемый список изменился */
+    private boolean applyStreamFromUiIfChanged() {
+        int filterColumn = RouteStreamProcessor.NO_FILTER_COLUMN;
+        if (filterColumnCombo.getSelectedIndex() > 0) {
+            filterColumn = filterColumnCombo.getSelectedIndex() - 1;
+        }
+        int sortColumn = Math.max(0, sortColumnCombo.getSelectedIndex());
+        boolean ascending = sortOrderCombo.getSelectedIndex() != 1;
+        return tableModel.applyStreamViewIfChanged(
+                filterColumn,
+                filterValueField.getText(),
+                sortColumn,
+                ascending
+        );
     }
 
     private void applyStreamFromUi() {

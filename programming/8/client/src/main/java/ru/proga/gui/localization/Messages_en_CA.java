@@ -34,11 +34,14 @@ public class Messages_en_CA extends ListResourceBundle {
 
                 {"main.user", "User: {0}"},
                 {"main.connected", "Connected to {0}:{1,number,integer}"},
+                {"main.statusOutput", "Command output"},
                 {"main.visualization", "Visualization"},
                 {"main.canvas.placeholder", "RouteCanvasPanel will appear here"},
                 {"canvas.empty", "No routes to display"},
                 {"canvas.details.title", "Route"},
                 {"canvas.details", "ID: {0,number,integer}\nName: {1}\nCoordinates: ({2}, {3})\nDistance: {4,number,integer}\nOwner ID: {5,number,integer}"},
+                {"canvas.fit", "Fit all"},
+                {"canvas.hint.navigation", "Wheel — zoom, drag — pan"},
                 {"main.exit", "Exit"},
 
                 {"table.title", "Route table"},

@@ -34,11 +34,14 @@ public class Messages_sr extends ListResourceBundle {
 
                 {"main.user", "Korisnik: {0}"},
                 {"main.connected", "Povezano sa {0}:{1,number,integer}"},
+                {"main.statusOutput", "Izlaz komandi"},
                 {"main.visualization", "Vizualizacija"},
                 {"main.canvas.placeholder", "Ovde će biti RouteCanvasPanel"},
                 {"canvas.empty", "Nema ruta za prikaz"},
                 {"canvas.details.title", "Ruta"},
                 {"canvas.details", "ID: {0,number,integer}\nIme: {1}\nKoordinate: ({2}, {3})\nDistance: {4,number,integer}\nOwner ID: {5,number,integer}"},
+                {"canvas.fit", "Uklopi sve"},
+                {"canvas.hint.navigation", "Točkić — zum, prevlačenje — pomeranje"},
                 {"main.exit", "Izlaz"},
 
                 {"table.title", "Tabela ruta"},

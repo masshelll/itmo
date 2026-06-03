@@ -8,13 +8,17 @@ import ru.proga.utility.Route;
 
 import javax.swing.table.AbstractTableModel;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Модель таблицы: полный список с сервера и отображаемый список после Streams-фильтра/сортировки.
  */
 public class RouteTableModel extends AbstractTableModel {
     private static final String[] COLUMN_KEYS = Localization.columnKeys();
+
+    public static final int CREATION_DATE_COLUMN = 4;
 
     private final List<Route> allRoutes = new ArrayList<>();
     private final List<Route> displayedRoutes = new ArrayList<>();
@@ -30,9 +34,9 @@ public class RouteTableModel extends AbstractTableModel {
 
     private void onLocaleChanged() {
         fireTableStructureChanged();
+        fireTableDataChanged();
     }
 
-    /** Загрузить данные с сервера (без фильтра — показать всё). */
     public void setAllRoutes(List<Route> newRoutes) {
         allRoutes.clear();
         if (newRoutes != null) {
@@ -41,23 +45,99 @@ public class RouteTableModel extends AbstractTableModel {
         displayedRoutes.clear();
         displayedRoutes.addAll(allRoutes);
         fireTableDataChanged();
-        fireTableRowsUpdated(0, Math.max(0, displayedRoutes.size() - 1));
+    }
+
+    /**
+     * Обновить данные с сервера только если коллекция реально изменилась (для тихого polling).
+     *
+     * @return {@code true}, если таблицу нужно перерисовать
+     */
+    public boolean replaceAllRoutesIfChanged(List<Route> newRoutes) {
+        List<Route> incoming = newRoutes != null ? new ArrayList<>(newRoutes) : List.of();
+        if (routesSnapshotEqual(allRoutes, incoming)) {
+            return false;
+        }
+        allRoutes.clear();
+        allRoutes.addAll(incoming);
+        displayedRoutes.clear();
+        displayedRoutes.addAll(allRoutes);
+        fireTableDataChanged();
+        return true;
     }
 
     /**
      * Применить фильтр и сортировку через {@link RouteStreamProcessor}.
      */
     public void applyStreamView(int filterColumn, String filterText, int sortColumn, boolean ascending) {
-        displayedRoutes.clear();
-        displayedRoutes.addAll(RouteStreamProcessor.filterAndSort(
+        applyStreamViewInternal(filterColumn, filterText, sortColumn, ascending, true);
+    }
+
+    /**
+     * Как {@link #applyStreamView}, но без лишней перерисовки, если результат тот же.
+     */
+    public boolean applyStreamViewIfChanged(int filterColumn, String filterText, int sortColumn, boolean ascending) {
+        return applyStreamViewInternal(filterColumn, filterText, sortColumn, ascending, false);
+    }
+
+    private boolean applyStreamViewInternal(
+            int filterColumn,
+            String filterText,
+            int sortColumn,
+            boolean ascending,
+            boolean forceUpdate
+    ) {
+        List<Route> next = RouteStreamProcessor.filterAndSort(
                 allRoutes,
                 filterColumn,
                 filterText,
                 sortColumn,
                 ascending
-        ));
+        );
+        if (!forceUpdate && routesSnapshotEqual(displayedRoutes, next)) {
+            return false;
+        }
+        displayedRoutes.clear();
+        displayedRoutes.addAll(next);
         fireTableDataChanged();
-        fireTableRowsUpdated(0, Math.max(0, displayedRoutes.size() - 1));
+        return true;
+    }
+
+    /** Сравнение списков маршрутов для polling (порядок не важен). */
+    public static boolean routesSnapshotEqual(List<Route> left, List<Route> right) {
+        if (left.size() != right.size()) {
+            return false;
+        }
+        List<Route> a = new ArrayList<>(left);
+        List<Route> b = new ArrayList<>(right);
+        a.sort(Comparator.comparingLong(Route::getId));
+        b.sort(Comparator.comparingLong(Route::getId));
+        for (int i = 0; i < a.size(); i++) {
+            if (!routeFieldsEqual(a.get(i), b.get(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean routeFieldsEqual(Route left, Route right) {
+        if (left.getId() != right.getId()
+                || left.getDistance() != right.getDistance()
+                || left.getOwnerId() != right.getOwnerId()) {
+            return false;
+        }
+        if (!Objects.equals(left.getName(), right.getName())) {
+            return false;
+        }
+        Coordinates leftCoords = left.getCoordinates();
+        Coordinates rightCoords = right.getCoordinates();
+        if (leftCoords == null || rightCoords == null) {
+            if (leftCoords != rightCoords) {
+                return false;
+            }
+        } else if (leftCoords.getX() != rightCoords.getX() || leftCoords.getY() != rightCoords.getY()) {
+            return false;
+        }
+        return true;
     }
 
     public int allRouteCount() {
@@ -77,6 +157,14 @@ public class RouteTableModel extends AbstractTableModel {
             return null;
         }
         return displayedRoutes.get(row);
+    }
+
+    public String creationDateTooltip(int row) {
+        Route route = getRouteAt(row);
+        if (route == null || route.getCreationDate() == null) {
+            return null;
+        }
+        return Localization.formatDateTimeFull(route.getCreationDate());
     }
 
     @Override

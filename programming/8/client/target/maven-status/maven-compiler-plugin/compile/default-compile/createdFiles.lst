@@ -2,6 +2,7 @@ ru\proga\gui\localization\Messages_ru.class
 ru\proga\gui\controller\CommandController.class
 ru\proga\managers\NetworkManager.class
 ru\proga\gui\App$1.class
+ru\proga\gui\view\RouteCanvasPanel$RouteMapView.class
 ru\proga\gui\view\MainFrame$1.class
 ru\proga\gui\view\RouteFormDialog$1.class
 ru\proga\gui\view\RouteTablePanel$7.class
@@ -13,7 +14,6 @@ ru\proga\gui\view\MainFrame.class
 ru\proga\managers\ConsoleManager.class
 ru\proga\gui\view\RouteTablePanel$2.class
 ru\proga\gui\App.class
-ru\proga\gui\view\RouteCanvasPanel$DrawnRoute.class
 ru\proga\gui\view\RouteFormDialog$Mode.class
 ru\proga\gui\view\RouteTablePanel$5.class
 ru\proga\gui\view\RouteTablePanel.class
@@ -32,13 +32,14 @@ ru\proga\gui\model\RouteStreamProcessor.class
 ru\proga\gui\view\RouteTablePanel$8.class
 ru\proga\gui\view\LoginDialog$1.class
 ru\proga\commands\ClientCommand.class
-ru\proga\gui\view\RouteCanvasPanel$1.class
 ru\proga\managers\ClientCommandManager.class
 ru\proga\managers\UpdateProbeSender.class
+ru\proga\gui\view\RouteCanvasPanel$RouteMapView$DrawnRoute.class
 ru\proga\gui\view\RouteTablePanel$3.class
 ru\proga\gui\controller\AuthController.class
 ru\proga\gui\view\RouteTablePanel$9.class
 ru\proga\gui\view\RouteTablePanel$4.class
+ru\proga\gui\view\RouteCanvasPanel$RouteMapView$1.class
 ru\proga\gui\model\AppSession.class
 ru\proga\gui\util\CollectingPrintManager.class
 ru\proga\gui\model\RouteTableModel.class
