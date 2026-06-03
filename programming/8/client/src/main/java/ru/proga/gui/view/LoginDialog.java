@@ -1,6 +1,8 @@
 package ru.proga.gui.view;
 
 import ru.proga.gui.controller.AuthController;
+import ru.proga.gui.localization.Localization;
+import ru.proga.gui.localization.LocaleSelectorPanel;
 import ru.proga.gui.model.AppSession;
 import ru.proga.managers.ClientCredentials;
 import ru.proga.managers.NetworkManager;
@@ -21,7 +23,7 @@ import java.awt.Insets;
 import java.awt.Window;
 
 /**
- * Модальное окно входа и регистрации (этап 2).
+ * Модальное окно входа и регистрации.
  * Пока пользователь не войдёт успешно, главное окно не открывается.
  */
 public class LoginDialog extends JDialog {
@@ -35,9 +37,15 @@ public class LoginDialog extends JDialog {
     private final JTextField portField;
     private final JTextField loginField;
     private final JPasswordField passwordField;
+    private final JLabel hostLabel;
+    private final JLabel portLabel;
+    private final JLabel loginLabel;
+    private final JLabel passwordLabel;
     private final JLabel statusLabel;
     private final JButton loginButton;
     private final JButton registerButton;
+    private final LocaleSelectorPanel localeSelectorPanel;
+    private final Runnable localeListener = this::refreshLocale;
 
     private AppSession session;
 
@@ -49,7 +57,7 @@ public class LoginDialog extends JDialog {
             String defaultHost,
             int defaultPort
     ) {
-        super(owner, "Вход в систему", ModalityType.APPLICATION_MODAL);
+        super(owner, ModalityType.APPLICATION_MODAL);
         this.authController = authController;
         this.networkManager = networkManager;
         this.credentials = credentials;
@@ -58,13 +66,22 @@ public class LoginDialog extends JDialog {
         portField = new JTextField(String.valueOf(defaultPort), 6);
         loginField = new JTextField(FIELD_COLUMNS);
         passwordField = new JPasswordField(FIELD_COLUMNS);
+        hostLabel = new JLabel();
+        portLabel = new JLabel();
+        loginLabel = new JLabel();
+        passwordLabel = new JLabel();
         statusLabel = new JLabel(" ");
-        loginButton = new JButton("Войти");
-        registerButton = new JButton("Регистрация");
+        loginButton = new JButton();
+        registerButton = new JButton();
+        localeSelectorPanel = new LocaleSelectorPanel();
 
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setResizable(false);
         add(buildContent(), BorderLayout.CENTER);
+
+        refreshLocale();
+        Localization.addLocaleChangeListener(localeListener);
+
         pack();
         setLocationRelativeTo(owner);
 
@@ -79,9 +96,21 @@ public class LoginDialog extends JDialog {
         return session;
     }
 
+    private void refreshLocale() {
+        setTitle(Localization.get("login.title"));
+        loginLabel.setText(Localization.get("login.login"));
+        passwordLabel.setText(Localization.get("login.password"));
+        loginButton.setText(Localization.get("login.button.login"));
+        registerButton.setText(Localization.get("login.button.register"));
+    }
+
     private JPanel buildContent() {
         JPanel root = new JPanel(new BorderLayout(10, 10));
         root.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+
+        JPanel north = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        north.add(localeSelectorPanel);
+        root.add(north, BorderLayout.NORTH);
         root.add(buildForm(), BorderLayout.CENTER);
 
         JPanel south = new JPanel(new BorderLayout(0, 8));
@@ -103,11 +132,8 @@ public class LoginDialog extends JDialog {
         field.weightx = 1.0;
         field.insets = new Insets(4, 0, 4, 4);
 
-        int row = 0;
-        addRow(form, label, field, row++, "Хост:", hostField);
-        addRow(form, label, field, row++, "Порт:", portField);
-        addRow(form, label, field, row++, "Логин:", loginField);
-        addRow(form, label, field, row, "Пароль:", passwordField);
+        addRow(form, label, field, 2, loginLabel, loginField);
+        addRow(form, label, field, 3, passwordLabel, passwordField);
         return form;
     }
 
@@ -116,12 +142,12 @@ public class LoginDialog extends JDialog {
             GridBagConstraints labelStyle,
             GridBagConstraints fieldStyle,
             int row,
-            String caption,
+            JLabel caption,
             java.awt.Component input
     ) {
         labelStyle.gridy = row;
         fieldStyle.gridy = row;
-        form.add(new JLabel(caption), labelStyle);
+        form.add(caption, labelStyle);
         form.add(input, fieldStyle);
     }
 
@@ -134,14 +160,14 @@ public class LoginDialog extends JDialog {
 
     private void runAuth(String mode) {
         setFormEnabled(false);
-        statusLabel.setText("Подключение…");
+        statusLabel.setText(Localization.get("login.status.connecting"));
 
         String host = hostField.getText().trim();
         int port;
         try {
             port = Integer.parseInt(portField.getText().trim());
         } catch (NumberFormatException e) {
-            finishWithError("Порт должен быть числом.");
+            finishWithError(Localization.get("login.error.port.number"));
             return;
         }
 
@@ -171,7 +197,7 @@ public class LoginDialog extends JDialog {
                         statusLabel.setText(result.message());
                     }
                 } catch (Exception e) {
-                    finishWithError("Ошибка: " + e.getMessage());
+                    finishWithError(Localization.format("login.error.generic", e.getMessage()));
                 }
             }
         }.execute();
@@ -180,8 +206,9 @@ public class LoginDialog extends JDialog {
     private void onAuthSuccess(String host, int port, String login, String password) {
         credentials.setLogin(login.trim());
         credentials.setPassword(password);
-        session = new AppSession(networkManager, credentials, host, port);
-        statusLabel.setText("Успешно.");
+        session = AppSession.create(networkManager, credentials, host, port);
+        statusLabel.setText(Localization.get("login.status.success"));
+        Localization.removeLocaleChangeListener(localeListener);
         dispose();
     }
 

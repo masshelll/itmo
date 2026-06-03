@@ -2,6 +2,7 @@ package ru.proga.gui.controller;
 
 import ru.proga.common.network.Request;
 import ru.proga.common.network.Response;
+import ru.proga.gui.localization.Localization;
 import ru.proga.managers.NetworkManager;
 
 import java.io.IOException;
@@ -27,13 +28,13 @@ public class AuthController {
 
     private AuthResult executeAuth(String command, String host, int port, String login, String password) {
         if (login == null || login.isBlank()) {
-            return AuthResult.failure("Введите логин.");
+            return AuthResult.failure(Localization.get("auth.error.login.empty"));
         }
         if (password == null || password.isBlank()) {
-            return AuthResult.failure("Введите пароль.");
+            return AuthResult.failure(Localization.get("auth.error.password.empty"));
         }
         if (port <= 0 || port > 65535) {
-            return AuthResult.failure("Некорректный порт.");
+            return AuthResult.failure(Localization.get("auth.error.port.invalid"));
         }
 
         try {
@@ -49,13 +50,13 @@ public class AuthController {
                 return AuthResult.success(message);
             }
             if (message.isBlank()) {
-                return AuthResult.failure("Сервер отклонил запрос.");
+                return AuthResult.failure(Localization.get("auth.error.server.rejected"));
             }
             return AuthResult.failure(message);
         } catch (IOException e) {
-            return AuthResult.failure("Ошибка сети: " + e.getMessage());
+            return AuthResult.failure(Localization.format("auth.error.network", e.getMessage()));
         } catch (ClassNotFoundException e) {
-            return AuthResult.failure("Неверный ответ сервера: " + e.getMessage());
+            return AuthResult.failure(Localization.format("auth.error.response", e.getMessage()));
         }
     }
 

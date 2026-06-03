@@ -12,7 +12,7 @@ public class NetworkManager implements AutoCloseable {
     private static final int TEN_MS = 10;
     private static final int RECONNECT_ATTEMPTS = 3;
     private static final int RECONNECT_MS = 2000;
-    private static final int RECONNECT_SECONDS = RECONNECT_MS / 1000;
+    private static final int RECONNECT_SECONDS = 2;
     private SocketChannel channel;
     private String host;
     private int port;

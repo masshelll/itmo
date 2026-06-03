@@ -1,6 +1,7 @@
 package ru.proga.gui;
 
 import ru.proga.gui.controller.AuthController;
+import ru.proga.gui.localization.Localization;
 import ru.proga.gui.model.AppSession;
 import ru.proga.gui.view.LoginDialog;
 import ru.proga.gui.view.MainFrame;
@@ -68,8 +69,8 @@ public final class App {
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(
                     null,
-                    "Некорректный порт в аргументах, используется " + DEFAULT_PORT,
-                    "Предупреждение",
+                    Localization.format("app.warning.port", DEFAULT_PORT),
+                    Localization.get("app.warning.title"),
                     JOptionPane.WARNING_MESSAGE
             );
             return DEFAULT_PORT;

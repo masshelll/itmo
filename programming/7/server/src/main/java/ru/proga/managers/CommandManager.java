@@ -80,7 +80,7 @@ public class CommandManager {
         }
         if (request.getLogin() == null || request.getLogin().isBlank()
                 || request.getPassword() == null || request.getPassword().isBlank()) {
-            return new Response("Ошибка: в каждом запросе нужны логин и пароль (поля login и password).");
+            return new Response("Ошибка: в каждом запросе нужны логин и пароль.");
         }
         try {
             Optional<Integer> userId = userRepository.authenticate(request.getLogin().trim(), request.getPassword());
