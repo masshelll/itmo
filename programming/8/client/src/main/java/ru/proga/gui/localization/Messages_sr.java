@@ -2,9 +2,6 @@ package ru.proga.gui.localization;
 
 import java.util.ListResourceBundle;
 
-/**
- * Српске низе интерфејса (латиница).
- */
 public class Messages_sr extends ListResourceBundle {
 
     @Override
@@ -41,38 +38,37 @@ public class Messages_sr extends ListResourceBundle {
                 {"canvas.details.title", "Ruta"},
                 {"canvas.details", "ID: {0,number,integer}\nIme: {1}\nKoordinate: ({2}, {3})\nDistance: {4,number,integer}\nOwner ID: {5,number,integer}"},
                 {"canvas.fit", "Uklopi sve"},
-                {"canvas.hint.navigation", "Točkić — zum, prevlačenje — pomeranje"},
                 {"main.exit", "Izlaz"},
 
                 {"table.title", "Tabela ruta"},
                 {"table.refresh", "Osveži"},
-                {"table.info", "Info"},
+                {"table.info", "Informacije"},
                 {"table.checkId", "Moj ID"},
                 {"table.clear", "Obriši sve"},
                 {"table.removeById", "Ukloni izabrani"},
                 {"table.add", "Dodaj"},
                 {"table.edit", "Izmeni"},
                 {"table.edit.noSelection", "Prvo izaberite rutu za izmenu."},
-                {"table.addIfMin", "Add if min"},
-                {"table.removeGreater", "Remove greater"},
+                {"table.addIfMin", "Dodaj ako je minimum"},
+                {"table.removeGreater", "Ukloni veće"},
                 {"table.executeScript", "Skripta"},
                 {"table.script.title", "Izaberite fajl skripte"},
                 {"table.script.noFile", "Fajl skripte nije izabran."},
                 {"table.remove.noSelection", "Prvo izaberite red u tabeli."},
                 {"table.history", "Istorija"},
                 {"table.help", "Pomoć"},
-                {"table.groupByCoordinates", "Grupe po coords"},
-                {"table.printDistance", "Distance ↑"},
-                {"table.filterDistance", "Filter distance"},
-                {"table.filter.title", "Filter po distance"},
-                {"table.filter.prompt", "Unesite distance (rute sa manjim distance):"},
-                {"table.filter.empty", "Unesite vrednost distance."},
+                {"table.groupByCoordinates", "Grupe po koordinatama"},
+                {"table.printDistance", "Udaljenost"},
+                {"table.filterDistance", "Filtriraj udaljenost"},
+                {"table.filter.title", "Filter po udaljenosti"},
+                {"table.filter.prompt", "Unesite udaljenost (rute sa manjom udaljenošću):"},
+                {"table.filter.empty", "Unesite vrednost udaljenosti."},
                 {"table.loading", "Učitavanje kolekcije…"},
                 {"table.loaded", "Učitano redova: {0,number,integer}"},
                 {"table.error", "Greška: {0}"},
                 {"table.command.running", "Izvršava se komanda {0}…"},
-                {"table.hint", "Filter i sortiranje tabele — Java Streams API"},
-                {"table.stream.title", "Filter i sortiranje (Streams)"},
+                {"table.hint", "Filter i sortiranje tabele"},
+                {"table.stream.title", "Filter i sortiranje"},
                 {"table.stream.filterColumn", "Kolona:"},
                 {"table.stream.filterValue", "Sadrži:"},
                 {"table.stream.sortColumn", "Sortiraj po:"},

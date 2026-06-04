@@ -66,7 +66,6 @@ public class RouteCanvasPanel extends JPanel {
 
     public void refreshLocale() {
         fitButton.setText(Localization.get("canvas.fit"));
-        hintLabel.setText(Localization.get("canvas.hint.navigation"));
         mapView.repaint();
     }
 
@@ -87,7 +86,7 @@ public class RouteCanvasPanel extends JPanel {
     }
 
     /**
-     * Холст: мировые координаты → экран через центр вида и масштаб.
+     * Холст
      */
     private static final class RouteMapView extends JPanel {
         private static final int ANIMATION_MS = 450;
@@ -107,6 +106,8 @@ public class RouteCanvasPanel extends JPanel {
         private Consumer<Route> routeClickListener;
         private Consumer<Route> routeEditListener;
         private Timer animationTimer;
+        private Timer singleClickTimer;
+        private static final int SINGLE_CLICK_DELAY_MS = 280;
 
         private double worldMinX;
         private double worldMaxX;
@@ -165,10 +166,22 @@ public class RouteCanvasPanel extends JPanel {
 
                 @Override
                 public void mouseClicked(MouseEvent e) {
-                    if (suppressClick || SwingUtilities.isRightMouseButton(e)) {
+                    if (SwingUtilities.isRightMouseButton(e)) {
                         return;
                     }
-                    onMouseClick(e);
+                    if (e.getClickCount() >= 2) {
+                        if (singleClickTimer != null && singleClickTimer.isRunning()) {
+                            singleClickTimer.stop();
+                        }
+                        if (!suppressClick) {
+                            onMouseDoubleClick(e);
+                        }
+                        return;
+                    }
+                    if (suppressClick || e.getClickCount() != 1) {
+                        return;
+                    }
+                    scheduleSingleClick(e);
                 }
 
                 @Override
@@ -383,24 +396,53 @@ public class RouteCanvasPanel extends JPanel {
             drawnRoutes.put(route.getId(), new DrawnRoute(route, circle.getBounds2D()));
         }
 
-        private void onMouseClick(MouseEvent e) {
+        private void scheduleSingleClick(MouseEvent e) {
+            if (singleClickTimer != null && singleClickTimer.isRunning()) {
+                singleClickTimer.stop();
+            }
+            singleClickTimer = new Timer(SINGLE_CLICK_DELAY_MS, ev -> {
+                ((Timer) ev.getSource()).stop();
+                onMouseSingleClick(e);
+            });
+            singleClickTimer.setRepeats(false);
+            singleClickTimer.start();
+        }
+
+        private void onMouseSingleClick(MouseEvent e) {
+            DrawnRoute hit = findDrawnRouteAt(e.getX(), e.getY());
+            if (hit == null) {
+                return;
+            }
+            selectedRouteId = hit.route().getId();
+            repaint();
+            showRouteDetails(hit.route());
+            if (routeClickListener != null) {
+                routeClickListener.accept(hit.route());
+            }
+        }
+
+        private void onMouseDoubleClick(MouseEvent e) {
+            DrawnRoute hit = findDrawnRouteAt(e.getX(), e.getY());
+            if (hit == null) {
+                return;
+            }
+            selectedRouteId = hit.route().getId();
+            repaint();
+            if (routeClickListener != null) {
+                routeClickListener.accept(hit.route());
+            }
+            if (routeEditListener != null) {
+                routeEditListener.accept(hit.route());
+            }
+        }
+
+        private DrawnRoute findDrawnRouteAt(int x, int y) {
             for (DrawnRoute drawn : drawnRoutes.values()) {
-                if (drawn.bounds().contains(e.getX(), e.getY())) {
-                    selectedRouteId = drawn.route().getId();
-                    repaint();
-                    if (e.getClickCount() >= 2) {
-                        if (routeEditListener != null) {
-                            routeEditListener.accept(drawn.route());
-                        }
-                    } else {
-                        showRouteDetails(drawn.route());
-                    }
-                    if (routeClickListener != null) {
-                        routeClickListener.accept(drawn.route());
-                    }
-                    return;
+                if (drawn.bounds().contains(x, y)) {
+                    return drawn;
                 }
             }
+            return null;
         }
 
         private void showRouteDetails(Route route) {

@@ -26,7 +26,7 @@ import java.awt.Font;
 import java.util.List;
 
 /**
- * Главное окно приложения (открывается только после успешного входа).
+ * Главное окно приложения.
  */
 public class MainFrame extends JFrame {
     private static final int DEFAULT_WIDTH = 1100;

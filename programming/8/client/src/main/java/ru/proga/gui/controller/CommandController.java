@@ -13,8 +13,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Выполнение команд через {@link ru.proga.managers.ClientCommandManager} и сеть.
- * Логика сборки {@link Request} не дублируется — как в консольном {@link ru.proga.Main}.
+ * Выполнение команд через {@link ru.proga.managers.ClientCommandManager}
  */
 public class CommandController {
     private final AppSession session;
@@ -23,9 +22,7 @@ public class CommandController {
         this.session = session;
     }
 
-    /**
-     * Выполнить команду: {@code buildRequests} → отправка на сервер → объединённый текст ответа.
-     */
+
     public ExecuteResult execute(String commandName, String argument) {
         session.printManager().clear();
 
@@ -67,7 +64,7 @@ public class CommandController {
         return ExecuteResult.of(overallSuccess, message, lastResponse);
     }
 
-    /** Команда с объектом {@link Route} (add, update). */
+    /** Команда с объектом {@link Route} */
     public ExecuteResult executeWithRoute(String commandName, String argument, Route route) {
         try {
             Request request = new Request(commandName, argument, route);

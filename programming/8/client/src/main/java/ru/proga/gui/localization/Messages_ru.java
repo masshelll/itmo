@@ -2,10 +2,6 @@ package ru.proga.gui.localization;
 
 import java.util.ListResourceBundle;
 
-/**
- * Русские строки интерфейса.
- * Класс наследует {@link ListResourceBundle} — так требует задание (ресурсы в Java-классах, не в .properties).
- */
 public class Messages_ru extends ListResourceBundle {
 
     @Override
@@ -53,7 +49,7 @@ public class Messages_ru extends ListResourceBundle {
                 {"table.add", "Добавить"},
                 {"table.edit", "Изменить"},
                 {"table.edit.noSelection", "Сначала выберите маршрут для редактирования."},
-                {"table.addIfMin", "Добавить если min"},
+                {"table.addIfMin", "Добавить если минимум"},
                 {"table.removeGreater", "Удалить больше"},
                 {"table.executeScript", "Скрипт"},
                 {"table.script.title", "Выберите файл скрипта"},
@@ -61,8 +57,8 @@ public class Messages_ru extends ListResourceBundle {
                 {"table.remove.noSelection", "Сначала выберите строку в таблице."},
                 {"table.history", "История"},
                 {"table.help", "Справка"},
-                {"table.groupByCoordinates", "Группы по coords"},
-                {"table.printDistance", "Distance ↑"},
+                {"table.groupByCoordinates", "Группы по координатам"},
+                {"table.printDistance", "Сортировка по distance"},
                 {"table.filterDistance", "Фильтр distance"},
                 {"table.filter.title", "Фильтр по distance"},
                 {"table.filter.prompt", "Введите distance (элементы с distance меньше этого значения):"},
@@ -72,7 +68,7 @@ public class Messages_ru extends ListResourceBundle {
                 {"table.error", "Ошибка: {0}"},
                 {"table.command.running", "Выполнение команды {0}…"},
                 {"table.hint", "Фильтр и сортировка таблицы"},
-                {"table.stream.title", "Фильтр и сортировка (Streams)"},
+                {"table.stream.title", "Фильтр и сортировка"},
                 {"table.stream.filterColumn", "Колонка:"},
                 {"table.stream.filterValue", "Содержит:"},
                 {"table.stream.sortColumn", "Сортировать по:"},

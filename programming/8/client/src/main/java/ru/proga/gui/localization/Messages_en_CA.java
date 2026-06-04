@@ -2,9 +2,6 @@ package ru.proga.gui.localization;
 
 import java.util.ListResourceBundle;
 
-/**
- * English (Canada) UI strings.
- */
 public class Messages_en_CA extends ListResourceBundle {
 
     @Override
@@ -71,8 +68,8 @@ public class Messages_en_CA extends ListResourceBundle {
                 {"table.loaded", "Rows loaded: {0,number,integer}"},
                 {"table.error", "Error: {0}"},
                 {"table.command.running", "Running command {0}…"},
-                {"table.hint", "Table filter and sort — Java Streams API"},
-                {"table.stream.title", "Filter and sort (Streams)"},
+                {"table.hint", "Table filter and sort"},
+                {"table.stream.title", "Filter and sort"},
                 {"table.stream.filterColumn", "Column:"},
                 {"table.stream.filterValue", "Contains:"},
                 {"table.stream.sortColumn", "Sort by:"},

@@ -9,7 +9,6 @@ import java.io.IOException;
 
 /**
  * Отправка команд {@code login} и {@code register} на сервер.
- * Вызывается только из фонового потока (не из EDT).
  */
 public class AuthController {
     private final NetworkManager networkManager;

@@ -14,15 +14,13 @@ import java.util.ResourceBundle;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Центральный класс локализации (переводы интерфейса).
- * <p>
+ * Центральный класс локализации.
  * Хранит текущую {@link Locale}, загружает строки из классов {@code Messages_*}
  * и уведомляет окна о смене языка, чтобы интерфейс обновился без перезапуска.
  */
 public final class Localization {
     private static final String BUNDLE_BASE_NAME = "ru.proga.gui.localization.Messages";
 
-    /** Поддерживаемые локали в порядке отображения в выпадающем списке. */
     public static final Locale[] SUPPORTED_LOCALES = {
             Locale.forLanguageTag("ru-RU"),
             Locale.forLanguageTag("sr-RS"),
@@ -38,7 +36,7 @@ public final class Localization {
     };
 
     /**
-     * Часовой пояс для каждой поддерживаемой локали (порядок как в {@link #SUPPORTED_LOCALES}).
+     * Часовой пояс.
      */
     private static final ZoneId[] LOCALE_TIME_ZONES = {
             ZoneId.of("Europe/Moscow"),
@@ -47,9 +45,7 @@ public final class Localization {
             ZoneId.of("America/Toronto")
     };
 
-    /**
-     * Как на сервере сохраняется {@link LocalDateTime} без зоны ({@code LocalDateTime.now()}).
-     */
+
     private static final ZoneId STORAGE_ZONE = ZoneId.of("Europe/Moscow");
 
     private static Locale currentLocale = Locale.forLanguageTag("ru-RU");
@@ -59,15 +55,12 @@ public final class Localization {
     private Localization() {
     }
 
-    /**
-     * Текущая локаль приложения.
-     */
     public static Locale locale() {
         return currentLocale;
     }
 
     /**
-     * Меняет язык и перезагружает ресурсы. Все зарегистрированные слушатели получат уведомление.
+     * Меняет язык и перезагружает ресурсы.
      */
     public static void setLocale(Locale locale) {
         if (locale == null) {
@@ -78,9 +71,7 @@ public final class Localization {
         localeChangeListeners.forEach(Runnable::run);
     }
 
-    /**
-     * Подписка на смену языка. Окна вызывают {@code refreshLocale()} в обработчике.
-     */
+
     public static void addLocaleChangeListener(Runnable listener) {
         if (listener != null) {
             localeChangeListeners.add(listener);
@@ -91,9 +82,6 @@ public final class Localization {
         localeChangeListeners.remove(listener);
     }
 
-    /**
-     * Простая строка по ключу, например {@code Localization.get("login.title")}.
-     */
     public static String get(String key) {
         try {
             return bundle.getString(key);
@@ -102,17 +90,25 @@ public final class Localization {
         }
     }
 
-    /**
-     * Строка с подстановкой параметров через {@link MessageFormat}.
-     * Пример: {@code Localization.format("main.user", login)} → «Пользователь: ivan».
-     */
+
     public static String format(String key, Object... args) {
         return MessageFormat.format(get(key), args);
     }
 
-    /**
-     * Название языка для пункта выпадающего списка (на текущем языке интерфейса).
-     */
+
+    public static String commandDisplayName(String commandName) {
+        if (commandName == null || commandName.isBlank()) {
+            return "";
+        }
+        String key = "cmd.name." + commandName;
+        String value = get(key);
+        if (value.startsWith("!") && value.endsWith("!")) {
+            return commandName;
+        }
+        return value;
+    }
+
+
     public static String localeLabel(int index) {
         if (index < 0 || index >= LOCALE_LABEL_KEYS.length) {
             return "";
@@ -146,7 +142,6 @@ public final class Localization {
         return formatter.format(zoned);
     }
 
-    /** Полная дата, время и пояс для tooltip. */
     public static String formatDateTimeFull(LocalDateTime dateTime) {
         if (dateTime == null) {
             return "";
@@ -163,22 +158,16 @@ public final class Localization {
         return dateTime.atZone(STORAGE_ZONE).withZoneSameInstant(displayTimeZone());
     }
 
-    /**
-     * Форматирование целого числа (разделители тысяч зависят от локали).
-     */
     public static String formatLong(long value) {
         return NumberFormat.getIntegerInstance(currentLocale).format(value);
     }
 
-    /**
-     * Форматирование дробного числа.
-     */
     public static String formatDouble(double value) {
         return NumberFormat.getNumberInstance(currentLocale).format(value);
     }
 
     /**
-     * Ключи заголовков колонок таблицы в фиксированном порядке.
+     * Ключи заголовков колонок таблицы.
      */
     public static String[] columnKeys() {
         return new String[]{

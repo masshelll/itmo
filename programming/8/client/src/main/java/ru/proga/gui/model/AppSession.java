@@ -11,7 +11,7 @@ import java.io.IOException;
 import java.util.Scanner;
 
 /**
- * Данные одной сессии GUI-клиента: сеть, учётные данные и {@link ClientCommandManager}.
+ * Данные одной сессии GUI-клиента: подключение, данные и {@link ClientCommandManager}.
  */
 public class AppSession implements AutoCloseable {
     private final NetworkManager networkManager;

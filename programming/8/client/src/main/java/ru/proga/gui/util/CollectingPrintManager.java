@@ -3,7 +3,7 @@ package ru.proga.gui.util;
 import ru.proga.managers.PrintManager;
 
 /**
- * Собирает сообщения {@link ClientCommandManager} в буфер вместо вывода в консоль.
+ * Собирает сообщения в буфер вместо вывода в консоль.
  */
 public class CollectingPrintManager extends PrintManager {
     private final StringBuilder buffer = new StringBuilder();

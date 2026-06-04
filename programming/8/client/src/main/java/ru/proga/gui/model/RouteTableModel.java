@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Модель таблицы: полный список с сервера и отображаемый список после Streams-фильтра/сортировки.
+ * Модель таблицы.
  */
 public class RouteTableModel extends AbstractTableModel {
     private static final String[] COLUMN_KEYS = Localization.columnKeys();
@@ -48,8 +48,7 @@ public class RouteTableModel extends AbstractTableModel {
     }
 
     /**
-     * Обновить данные с сервера только если коллекция реально изменилась (для тихого polling).
-     *
+     * Обновить данные с сервера только если коллекция реально изменилась.
      * @return {@code true}, если таблицу нужно перерисовать
      */
     public boolean replaceAllRoutesIfChanged(List<Route> newRoutes) {
@@ -59,9 +58,6 @@ public class RouteTableModel extends AbstractTableModel {
         }
         allRoutes.clear();
         allRoutes.addAll(incoming);
-        displayedRoutes.clear();
-        displayedRoutes.addAll(allRoutes);
-        fireTableDataChanged();
         return true;
     }
 
@@ -72,9 +68,6 @@ public class RouteTableModel extends AbstractTableModel {
         applyStreamViewInternal(filterColumn, filterText, sortColumn, ascending, true);
     }
 
-    /**
-     * Как {@link #applyStreamView}, но без лишней перерисовки, если результат тот же.
-     */
     public boolean applyStreamViewIfChanged(int filterColumn, String filterText, int sortColumn, boolean ascending) {
         return applyStreamViewInternal(filterColumn, filterText, sortColumn, ascending, false);
     }
@@ -102,7 +95,6 @@ public class RouteTableModel extends AbstractTableModel {
         return true;
     }
 
-    /** Сравнение списков маршрутов для polling (порядок не важен). */
     public static boolean routesSnapshotEqual(List<Route> left, List<Route> right) {
         if (left.size() != right.size()) {
             return false;
@@ -135,6 +127,25 @@ public class RouteTableModel extends AbstractTableModel {
                 return false;
             }
         } else if (leftCoords.getX() != rightCoords.getX() || leftCoords.getY() != rightCoords.getY()) {
+            return false;
+        }
+        Location leftFrom = left.getFrom();
+        Location rightFrom = right.getFrom();
+        if (leftFrom == null || rightFrom == null) {
+            if (leftFrom != rightFrom) {
+                return false;
+            }
+        } else if (!Objects.equals(leftFrom.getX(), rightFrom.getX())
+                || !Objects.equals(leftFrom.getY(), rightFrom.getY())) {
+            return false;
+        }
+        Address leftTo = left.getTo();
+        Address rightTo = right.getTo();
+        if (leftTo == null || rightTo == null) {
+            if (leftTo != rightTo) {
+                return false;
+            }
+        } else if (leftTo.getX() != rightTo.getX() || leftTo.getY() != rightTo.getY()) {
             return false;
         }
         return true;

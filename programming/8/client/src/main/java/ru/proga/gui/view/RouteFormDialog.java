@@ -22,7 +22,7 @@ import java.awt.Window;
 import java.time.LocalDateTime;
 
 /**
- * Диалог ввода полей {@link Route} для команд {@code add} и {@code update}.
+ * Диалог ввода полей для команд {@code add} и {@code update}.
  */
 public class RouteFormDialog extends JDialog {
     public enum Mode { ADD, EDIT, ADD_IF_MIN, REMOVE_GREATER }

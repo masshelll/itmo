@@ -12,7 +12,7 @@ import java.util.Locale;
 import java.util.stream.Stream;
 
 /**
- * Фильтрация и сортировка маршрутов через Java Streams API (требование лабораторной).
+ * Фильтрация и сортировка маршрутов через.
  */
 public final class RouteStreamProcessor {
     public static final int NO_FILTER_COLUMN = -1;

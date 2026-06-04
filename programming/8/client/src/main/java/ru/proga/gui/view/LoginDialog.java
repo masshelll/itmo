@@ -90,7 +90,7 @@ public class LoginDialog extends JDialog {
     }
 
     /**
-     * @return сессия после успешного входа; {@code null}, если диалог закрыли без входа
+     * @return сессия после успешного входа. {@code null}, если диалог закрыли без входа
      */
     public AppSession getSession() {
         return session;

@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Таблица маршрутов и кнопки команд (через {@link ru.proga.managers.ClientCommandManager}).
+ * Таблица маршрутов и кнопки команд.
  */
 public class RouteTablePanel extends JPanel {
     private final RouteTableModel tableModel = new RouteTableModel();
@@ -254,8 +254,10 @@ public class RouteTablePanel extends JPanel {
                     CommandController.ShowResult result = get();
                     if (result.success()) {
                         if (silent) {
-                            tableModel.replaceAllRoutesIfChanged(result.routes());
-                            if (applyStreamFromUiIfChanged()) {
+                            boolean serverDataChanged =
+                                    tableModel.replaceAllRoutesIfChanged(result.routes());
+                            boolean viewChanged = applyStreamFromUiIfChanged();
+                            if (serverDataChanged || viewChanged) {
                                 notifyRoutesDisplayed();
                             }
                         } else {

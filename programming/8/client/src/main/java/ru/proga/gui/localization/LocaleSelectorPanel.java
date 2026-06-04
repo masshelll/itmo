@@ -8,7 +8,6 @@ import java.util.Locale;
 
 /**
  * Выпадающий список выбора языка.
- * При смене пункта вызывает {@link Localization#setLocale(Locale)} — все окна обновят тексты.
  */
 public class LocaleSelectorPanel extends JPanel {
     private final JComboBox<String> localeCombo;
@@ -36,7 +35,6 @@ public class LocaleSelectorPanel extends JPanel {
         }
     }
 
-    /** Язык сменили из другого окна — синхронизируем выбор в комбобоксе. */
     private void onExternalLocaleChange() {
         updating = true;
         try {
