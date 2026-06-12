@@ -11,13 +11,14 @@ import ru.proga.managers.NetworkManager;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
-import java.io.IOException;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 /**
  * Точка входа GUI-клиента.
  */
 public final class App {
-    private static final int DEFAULT_PORT = 50458;
+    private static final int DEFAULT_PORT = 50450;
 
     private App() {
     }
@@ -36,6 +37,16 @@ public final class App {
         ClientCredentials credentials = new ClientCredentials("", "");
         AuthController authController = new AuthController(networkManager);
 
+        showLogin(networkManager, authController, credentials, defaultHost, defaultPort);
+    }
+
+    private static void showLogin(
+            NetworkManager networkManager,
+            AuthController authController,
+            ClientCredentials credentials,
+            String defaultHost,
+            int defaultPort
+    ) {
         LoginDialog loginDialog = new LoginDialog(
                 null,
                 authController,
@@ -53,11 +64,16 @@ public final class App {
         }
 
         MainFrame mainFrame = new MainFrame(session);
-        mainFrame.setDefaultCloseOperation(MainFrame.EXIT_ON_CLOSE);
-        mainFrame.addWindowListener(new java.awt.event.WindowAdapter() {
+        mainFrame.setDefaultCloseOperation(MainFrame.DISPOSE_ON_CLOSE);
+        mainFrame.addWindowListener(new WindowAdapter() {
             @Override
-            public void windowClosed(java.awt.event.WindowEvent e) {
+            public void windowClosed(WindowEvent e) {
                 closeQuietly(session);
+                if (mainFrame.returnToLogin()) {
+                    showLogin(networkManager, authController, credentials, defaultHost, defaultPort);
+                } else {
+                    closeQuietly(networkManager);
+                }
             }
         });
         mainFrame.setVisible(true);

@@ -56,7 +56,7 @@ public class NetworkManager implements AutoCloseable {
         throw new IOException("Не удалось подключиться к серверу после " + RECONNECT_ATTEMPTS + " попыток.", lastException);
     }
 
-    public Response sendAndReceive(Request request) throws IOException, ClassNotFoundException {
+    public synchronized Response sendAndReceive(Request request) throws IOException, ClassNotFoundException {
         try {
             ensureConnected();
             byte[] requestBytes = serialize(request);

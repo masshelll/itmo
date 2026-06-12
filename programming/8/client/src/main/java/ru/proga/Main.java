@@ -37,7 +37,7 @@ public class Main {
             runStartupSession(networkManager, scanner, printer, credentials, clientCommandManager);
 
             clientCommandManager.setUpdateProbeSender(networkManager::sendAndReceive);
-            printer.println("Команды коллекции (exit — выход).");
+            printer.println("Команды коллекции.");
 
             while (true) {
                 printer.print("> ");
@@ -134,10 +134,18 @@ public class Main {
                         credentials.setLogin(request.getLogin());
                         credentials.setPassword(request.getPassword());
                     }
+                    try {
+                        Thread.sleep(50);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
                 } catch (IOException e) {
                     printer.println("Ошибка подключения: " + e.getMessage());
+                    break;
                 } catch (ClassNotFoundException e) {
                     printer.println("Ошибка ответа сервера: " + e.getMessage());
+                    break;
                 }
             }
         }

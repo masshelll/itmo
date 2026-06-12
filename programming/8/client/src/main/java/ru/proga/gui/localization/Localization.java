@@ -15,8 +15,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Центральный класс локализации.
- * Хранит текущую {@link Locale}, загружает строки из классов {@code Messages_*}
- * и уведомляет окна о смене языка, чтобы интерфейс обновился без перезапуска.
  */
 public final class Localization {
     private static final String BUNDLE_BASE_NAME = "ru.proga.gui.localization.Messages";
@@ -129,7 +127,7 @@ public final class Localization {
     }
 
     /**
-     * Форматирование даты и времени: локаль + часовой пояс выбранного языка.
+     * Форматирование даты и времени.
      */
     public static String formatDateTime(LocalDateTime dateTime) {
         if (dateTime == null) {

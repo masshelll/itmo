@@ -2,6 +2,7 @@ package ru.proga.gui.view;
 
 import ru.proga.gui.controller.AuthController;
 import ru.proga.gui.localization.Localization;
+import ru.proga.gui.util.FormLabels;
 import ru.proga.gui.localization.LocaleSelectorPanel;
 import ru.proga.gui.model.AppSession;
 import ru.proga.managers.ClientCredentials;
@@ -23,7 +24,7 @@ import java.awt.Insets;
 import java.awt.Window;
 
 /**
- * Модальное окно входа и регистрации.
+ * Окно входа и регистрации.
  * Пока пользователь не войдёт успешно, главное окно не открывается.
  */
 public class LoginDialog extends JDialog {
@@ -90,7 +91,7 @@ public class LoginDialog extends JDialog {
     }
 
     /**
-     * @return сессия после успешного входа. {@code null}, если диалог закрыли без входа
+     * @return сессия после успешного входа; {@code null}, если диалог закрыли без входа
      */
     public AppSession getSession() {
         return session;
@@ -98,8 +99,8 @@ public class LoginDialog extends JDialog {
 
     private void refreshLocale() {
         setTitle(Localization.get("login.title"));
-        loginLabel.setText(Localization.get("login.login"));
-        passwordLabel.setText(Localization.get("login.password"));
+        FormLabels.setRequired(loginLabel, "login.login");
+        FormLabels.setRequired(passwordLabel, "login.password");
         loginButton.setText(Localization.get("login.button.login"));
         registerButton.setText(Localization.get("login.button.register"));
     }

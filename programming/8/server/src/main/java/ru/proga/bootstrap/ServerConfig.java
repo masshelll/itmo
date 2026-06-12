@@ -13,7 +13,7 @@ public record ServerConfig(
     private static final String url = System.getenv("DEFAULT_DB_URL");
     private static final String user = System.getenv("DEFAULT_DB_USER");
     private static final String password = System.getenv("DEFAULT_DB_PASSWORD");
-    private static final int DEFAULT_PORT = 50458;
+    private static final int DEFAULT_PORT = 50450;
 
     public static ServerConfig fromArgs(String[] args) {
         String legacyFileName = (args.length > 0) ? args[0] : "data.xml";

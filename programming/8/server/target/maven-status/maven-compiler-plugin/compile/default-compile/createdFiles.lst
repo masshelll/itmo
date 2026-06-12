@@ -2,6 +2,7 @@ ru\proga\bd\RouteRepository.class
 ru\proga\network\TCPServer.class
 ru\proga\bootstrap\ServerComponents.class
 ru\proga\bd\UserRepository.class
+ru\proga\commands\CheckLogin.class
 ru\proga\bootstrap\ServerLifecycle.class
 ru\proga\commands\Info.class
 ru\proga\managers\CommandHistory.class

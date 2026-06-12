@@ -43,22 +43,20 @@ public class RouteTablePanel extends JPanel {
     private final JButton addIfMinButton;
     private final JButton removeGreaterButton;
     private final JButton executeScriptButton;
-    private final JLabel hintLabel;
     private JPanel commandButtonsPanel;
     private JScrollPane commandToolbarScroll;
     private JLabel filterColumnLabel;
     private JComboBox<String> filterColumnCombo;
     private JLabel filterValueLabel;
     private JTextField filterValueField;
-    private JLabel sortColumnLabel;
-    private JComboBox<String> sortColumnCombo;
-    private JLabel sortOrderLabel;
-    private JComboBox<String> sortOrderCombo;
     private JButton applyStreamButton;
     private JButton resetStreamButton;
     private final Runnable localeListener = this::refreshLocale;
     private Consumer<List<Route>> routesDisplayListener;
     private volatile boolean loading;
+    private int sortColumnIndex;
+    private boolean sortAscending = true;
+    private Timer headerSortClickTimer;
 
     public void setRoutesDisplayListener(Consumer<List<Route>> listener) {
         this.routesDisplayListener = listener;
@@ -84,7 +82,6 @@ public class RouteTablePanel extends JPanel {
         addIfMinButton = new JButton();
         removeGreaterButton = new JButton();
         executeScriptButton = new JButton();
-        hintLabel = new JLabel();
 
         setBorder(BorderFactory.createTitledBorder(""));
 
@@ -160,16 +157,15 @@ public class RouteTablePanel extends JPanel {
         filterColumnCombo = new JComboBox<>();
         filterValueLabel = new JLabel();
         filterValueField = new JTextField(12);
-        sortColumnLabel = new JLabel();
-        sortColumnCombo = new JComboBox<>();
-        sortOrderLabel = new JLabel();
-        sortOrderCombo = new JComboBox<>();
         applyStreamButton = new JButton();
         resetStreamButton = new JButton();
         applyStreamButton.addActionListener(e -> applyStreamFromUi());
         resetStreamButton.addActionListener(e -> resetStreamView());
 
-        add(buildNorthPanel(), BorderLayout.NORTH);
+        wireTableHeaderSort();
+
+        buildToolbar();
+        add(buildStreamFilterPanel(), BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
 
         refreshLocale();
@@ -189,6 +185,10 @@ public class RouteTablePanel extends JPanel {
         return table;
     }
 
+    public JComponent getCommandToolbar() {
+        return commandToolbarScroll;
+    }
+
     public void refreshLocale() {
         setBorder(BorderFactory.createTitledBorder(Localization.get("table.title")));
         refreshButton.setText(Localization.get("table.refresh"));
@@ -206,11 +206,8 @@ public class RouteTablePanel extends JPanel {
         addIfMinButton.setText(Localization.get("table.addIfMin"));
         removeGreaterButton.setText(Localization.get("table.removeGreater"));
         executeScriptButton.setText(Localization.get("table.executeScript"));
-        hintLabel.setText(Localization.get("table.hint"));
         filterColumnLabel.setText(Localization.get("table.stream.filterColumn"));
         filterValueLabel.setText(Localization.get("table.stream.filterValue"));
-        sortColumnLabel.setText(Localization.get("table.stream.sortColumn"));
-        sortOrderLabel.setText(Localization.get("table.stream.sortOrder"));
         applyStreamButton.setText(Localization.get("table.stream.apply"));
         resetStreamButton.setText(Localization.get("table.stream.reset"));
         refillColumnCombos();
@@ -284,13 +281,6 @@ public class RouteTablePanel extends JPanel {
         }.execute();
     }
 
-    private JPanel buildNorthPanel() {
-        JPanel north = new JPanel(new BorderLayout(0, 6));
-        north.add(buildToolbar(), BorderLayout.NORTH);
-        north.add(buildStreamFilterPanel(), BorderLayout.CENTER);
-        return north;
-    }
-
     private JPanel buildStreamFilterPanel() {
         JPanel panel = new JPanel(new GridBagLayout());
         panel.setBorder(BorderFactory.createTitledBorder(Localization.get("table.stream.title")));
@@ -306,14 +296,12 @@ public class RouteTablePanel extends JPanel {
 
         int row = 0;
         addStreamRow(panel, labelStyle, fieldStyle, row++, filterColumnLabel, filterColumnCombo);
-        addStreamRow(panel, labelStyle, fieldStyle, row++, filterValueLabel, filterValueField);
-        addStreamRow(panel, labelStyle, fieldStyle, row++, sortColumnLabel, sortColumnCombo);
-        addStreamRow(panel, labelStyle, fieldStyle, row, sortOrderLabel, sortOrderCombo);
+        addStreamRow(panel, labelStyle, fieldStyle, row, filterValueLabel, filterValueField);
 
         GridBagConstraints buttonStyle = new GridBagConstraints();
         buttonStyle.gridx = 2;
         buttonStyle.gridy = 0;
-        buttonStyle.gridheight = 4;
+        buttonStyle.gridheight = 2;
         buttonStyle.anchor = GridBagConstraints.NORTH;
         buttonStyle.insets = new Insets(2, 4, 2, 4);
         JPanel buttons = new JPanel();
@@ -344,8 +332,6 @@ public class RouteTablePanel extends JPanel {
 
     private void refillColumnCombos() {
         int filterIndex = filterColumnCombo.getSelectedIndex();
-        int sortIndex = sortColumnCombo.getSelectedIndex();
-        int orderIndex = sortOrderCombo.getSelectedIndex();
 
         filterColumnCombo.removeAllItems();
         filterColumnCombo.addItem(Localization.get("table.stream.noFilter"));
@@ -353,64 +339,80 @@ public class RouteTablePanel extends JPanel {
             filterColumnCombo.addItem(Localization.get(RouteTableModel.columnKey(i)));
         }
 
-        sortColumnCombo.removeAllItems();
-        for (int i = 0; i < RouteTableModel.columnCount(); i++) {
-            sortColumnCombo.addItem(Localization.get(RouteTableModel.columnKey(i)));
-        }
-
-        sortOrderCombo.removeAllItems();
-        sortOrderCombo.addItem(Localization.get("table.stream.asc"));
-        sortOrderCombo.addItem(Localization.get("table.stream.desc"));
-
         if (filterIndex >= 0 && filterIndex < filterColumnCombo.getItemCount()) {
             filterColumnCombo.setSelectedIndex(filterIndex);
         }
-        if (sortIndex >= 0 && sortIndex < sortColumnCombo.getItemCount()) {
-            sortColumnCombo.setSelectedIndex(sortIndex);
-        } else if (sortColumnCombo.getItemCount() > 0) {
-            sortColumnCombo.setSelectedIndex(0);
-        }
-        if (orderIndex >= 0 && orderIndex < sortOrderCombo.getItemCount()) {
-            sortOrderCombo.setSelectedIndex(orderIndex);
-        }
     }
 
-    /** Применить Streams без повторного статуса (уже показан «загружено»). */
+    private void wireTableHeaderSort() {
+        JTableHeader header = table.getTableHeader();
+        header.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                int viewColumn = header.columnAtPoint(e.getPoint());
+                if (viewColumn < 0) {
+                    return;
+                }
+                int column = table.convertColumnIndexToModel(viewColumn);
+                if (e.getClickCount() >= 2) {
+                    if (headerSortClickTimer != null && headerSortClickTimer.isRunning()) {
+                        headerSortClickTimer.stop();
+                    }
+                    applyHeaderSort(column, false);
+                    return;
+                }
+                if (e.getClickCount() == 1) {
+                    scheduleHeaderSort(column);
+                }
+            }
+        });
+    }
+
+    private void scheduleHeaderSort(int column) {
+        if (headerSortClickTimer != null && headerSortClickTimer.isRunning()) {
+            headerSortClickTimer.stop();
+        }
+        headerSortClickTimer = new Timer(250, e -> {
+            ((Timer) e.getSource()).stop();
+            applyHeaderSort(column, true);
+        });
+        headerSortClickTimer.setRepeats(false);
+        headerSortClickTimer.start();
+    }
+
+    private void applyHeaderSort(int column, boolean ascending) {
+        sortColumnIndex = column;
+        sortAscending = ascending;
+        applyStreamFromUiQuiet();
+    }
+
+    /**
+     * Применить Streams без повторного статуса
+     **/
     private void applyStreamFromUiQuiet() {
         int filterColumn = RouteStreamProcessor.NO_FILTER_COLUMN;
         if (filterColumnCombo.getSelectedIndex() > 0) {
             filterColumn = filterColumnCombo.getSelectedIndex() - 1;
         }
-        int sortColumn = Math.max(0, sortColumnCombo.getSelectedIndex());
-        boolean ascending = sortOrderCombo.getSelectedIndex() != 1;
-        tableModel.applyStreamView(filterColumn, filterValueField.getText(), sortColumn, ascending);
+        tableModel.applyStreamView(filterColumn, filterValueField.getText(), sortColumnIndex, sortAscending);
         notifyRoutesDisplayed();
     }
 
-    /** @return {@code true}, если отображаемый список изменился */
+
     private boolean applyStreamFromUiIfChanged() {
         int filterColumn = RouteStreamProcessor.NO_FILTER_COLUMN;
         if (filterColumnCombo.getSelectedIndex() > 0) {
             filterColumn = filterColumnCombo.getSelectedIndex() - 1;
         }
-        int sortColumn = Math.max(0, sortColumnCombo.getSelectedIndex());
-        boolean ascending = sortOrderCombo.getSelectedIndex() != 1;
         return tableModel.applyStreamViewIfChanged(
                 filterColumn,
                 filterValueField.getText(),
-                sortColumn,
-                ascending
+                sortColumnIndex,
+                sortAscending
         );
     }
 
     private void applyStreamFromUi() {
-        int filterColumn = RouteStreamProcessor.NO_FILTER_COLUMN;
-        if (filterColumnCombo.getSelectedIndex() > 0) {
-            filterColumn = filterColumnCombo.getSelectedIndex() - 1;
-        }
-        int sortColumn = Math.max(0, sortColumnCombo.getSelectedIndex());
-        boolean ascending = sortOrderCombo.getSelectedIndex() != 1;
-
         applyStreamFromUiQuiet();
         statusConsumer.accept(Localization.format(
                 "table.stream.applied",
@@ -422,11 +424,9 @@ public class RouteTablePanel extends JPanel {
     private void resetStreamView() {
         filterColumnCombo.setSelectedIndex(0);
         filterValueField.setText("");
-        if (sortColumnCombo.getItemCount() > 0) {
-            sortColumnCombo.setSelectedIndex(0);
-        }
-        sortOrderCombo.setSelectedIndex(0);
-        tableModel.applyStreamView(RouteStreamProcessor.NO_FILTER_COLUMN, "", 0, true);
+        sortColumnIndex = 0;
+        sortAscending = true;
+        tableModel.applyStreamView(RouteStreamProcessor.NO_FILTER_COLUMN, "", sortColumnIndex, sortAscending);
         statusConsumer.accept(Localization.format(
                 "table.stream.resetDone",
                 tableModel.displayedRouteCount()
@@ -440,8 +440,8 @@ public class RouteTablePanel extends JPanel {
         }
     }
 
-    private JComponent buildToolbar() {
-        commandButtonsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+    private void buildToolbar() {
+        commandButtonsPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 4));
         commandButtonsPanel.add(refreshButton);
         commandButtonsPanel.add(addButton);
         commandButtonsPanel.add(editButton);
@@ -464,14 +464,6 @@ public class RouteTablePanel extends JPanel {
         commandToolbarScroll.setBorder(BorderFactory.createEmptyBorder());
         commandToolbarScroll.getHorizontalScrollBar().setUnitIncrement(24);
         updateToolbarScrollHeight();
-
-        JPanel wrapper = new JPanel(new BorderLayout(0, 4));
-        wrapper.add(commandToolbarScroll, BorderLayout.CENTER);
-
-        JPanel hintRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        hintRow.add(hintLabel);
-        wrapper.add(hintRow, BorderLayout.SOUTH);
-        return wrapper;
     }
 
     private void updateToolbarScrollHeight() {
@@ -489,7 +481,7 @@ public class RouteTablePanel extends JPanel {
                 refreshButton, addButton, editButton, addIfMinButton, removeGreaterButton, executeScriptButton,
                 infoButton, checkIdButton, clearButton, removeByIdButton,
                 historyButton, helpButton, groupByCoordinatesButton, printDistanceButton, filterDistanceButton,
-                filterColumnCombo, filterValueField, sortColumnCombo, sortOrderCombo,
+                filterColumnCombo, filterValueField,
                 applyStreamButton, resetStreamButton
         }) {
             component.setEnabled(enabled);
@@ -722,7 +714,7 @@ public class RouteTablePanel extends JPanel {
                     }
                 } catch (Exception e) {
                     statusConsumer.accept(Localization.format("table.error", e.getMessage()));
-                }
+                    }
             }
         }.execute();
     }

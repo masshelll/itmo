@@ -64,7 +64,6 @@ public class CommandController {
         return ExecuteResult.of(overallSuccess, message, lastResponse);
     }
 
-    /** Команда с объектом {@link Route} */
     public ExecuteResult executeWithRoute(String commandName, String argument, Route route) {
         try {
             Request request = new Request(commandName, argument, route);

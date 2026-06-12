@@ -1,6 +1,7 @@
 package ru.proga.gui.view;
 
 import ru.proga.gui.localization.Localization;
+import ru.proga.gui.util.FormLabels;
 import ru.proga.utility.Address;
 import ru.proga.utility.Coordinates;
 import ru.proga.utility.Location;
@@ -14,6 +15,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -26,6 +28,9 @@ import java.time.LocalDateTime;
  */
 public class RouteFormDialog extends JDialog {
     public enum Mode { ADD, EDIT, ADD_IF_MIN, REMOVE_GREATER }
+
+    private static final Color DISTANCE_HIGHLIGHT_FILL = new Color(220, 235, 255);
+    private static final Color DISTANCE_HIGHLIGHT_BORDER = new Color(50, 120, 200);
 
     private final Mode mode;
     private final long editId;
@@ -80,10 +85,6 @@ public class RouteFormDialog extends JDialog {
 
     public Route getResultRoute() {
         return resultRoute;
-    }
-
-    public long editId() {
-        return editId;
     }
 
     private void buildUi() {
@@ -168,22 +169,40 @@ public class RouteFormDialog extends JDialog {
             case ADD_IF_MIN -> setTitle(Localization.get("form.addIfMin.title"));
             case REMOVE_GREATER -> setTitle(Localization.get("form.removeGreater.title"));
         }
-        nameLabel.setText(Localization.get("form.name"));
-        coordXLabel.setText(Localization.get("form.coordX"));
-        coordYLabel.setText(Localization.get("form.coordY"));
-        distanceLabel.setText(Localization.get("form.distance"));
-        fromSectionLabel.setText(Localization.get("form.fromSection"));
+        FormLabels.setRequired(nameLabel, "form.name");
+        FormLabels.setRequired(coordXLabel, "form.coordX");
+        FormLabels.setRequired(coordYLabel, "form.coordY");
+        FormLabels.setRequired(distanceLabel, "form.distance");
+        FormLabels.setPlain(fromSectionLabel, "form.fromSection");
         hasFromCheck.setText(Localization.get("form.hasFrom"));
-        fromXLabel.setText(Localization.get("form.fromX"));
-        fromYLabel.setText(Localization.get("form.fromY"));
-        fromZLabel.setText(Localization.get("form.fromZ"));
-        toSectionLabel.setText(Localization.get("form.toSection"));
-        toXLabel.setText(Localization.get("form.toX"));
-        toYLabel.setText(Localization.get("form.toY"));
-        toZLabel.setText(Localization.get("form.toZ"));
-        toNameLabel.setText(Localization.get("form.toName"));
+        FormLabels.setPlain(fromXLabel, "form.fromX");
+        FormLabels.setPlain(fromYLabel, "form.fromY");
+        FormLabels.setPlain(fromZLabel, "form.fromZ");
+        FormLabels.setPlain(toSectionLabel, "form.toSection");
+        FormLabels.setRequired(toXLabel, "form.toX");
+        FormLabels.setRequired(toYLabel, "form.toY");
+        FormLabels.setRequired(toZLabel, "form.toZ");
+        FormLabels.setRequired(toNameLabel, "form.toName");
         okButton.setText(Localization.get("form.ok"));
         cancelButton.setText(Localization.get("form.cancel"));
+        applyDistanceHighlight();
+    }
+
+    private void applyDistanceHighlight() {
+        boolean highlight = mode == Mode.ADD_IF_MIN || mode == Mode.REMOVE_GREATER;
+        if (highlight) {
+            distanceField.setBackground(DISTANCE_HIGHLIGHT_FILL);
+            distanceField.setBorder(BorderFactory.createLineBorder(DISTANCE_HIGHLIGHT_BORDER, 2));
+            distanceLabel.setOpaque(true);
+            distanceLabel.setBackground(DISTANCE_HIGHLIGHT_FILL);
+            distanceLabel.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 4, DISTANCE_HIGHLIGHT_BORDER));
+        } else {
+            distanceField.setBackground(Color.WHITE);
+            distanceField.setBorder(null);
+            distanceLabel.setOpaque(false);
+            distanceLabel.setBackground(null);
+            distanceLabel.setBorder(null);
+        }
     }
 
     private void fillFromRoute(Route route) {

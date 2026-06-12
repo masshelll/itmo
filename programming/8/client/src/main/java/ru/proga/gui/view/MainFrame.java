@@ -46,6 +46,7 @@ public class MainFrame extends JFrame {
     private final JButton exitButton;
     private final Runnable localeListener = this::refreshLocale;
     private Timer pollTimer;
+    private boolean returnToLogin;
 
     public MainFrame(AppSession session) {
         super();
@@ -94,6 +95,10 @@ public class MainFrame extends JFrame {
 
     public RouteTablePanel routeTablePanel() {
         return routeTablePanel;
+    }
+
+    public boolean returnToLogin() {
+        return returnToLogin;
     }
 
     private void setStatusText(String text) {
@@ -175,9 +180,10 @@ public class MainFrame extends JFrame {
     }
 
     private JPanel buildTopBar() {
-        JPanel top = new JPanel(new BorderLayout());
+        JPanel top = new JPanel(new BorderLayout(8, 0));
         top.setBorder(BorderFactory.createEmptyBorder(0, 0, 4, 0));
         top.add(userLabel, BorderLayout.WEST);
+        top.add(routeTablePanel.getCommandToolbar(), BorderLayout.CENTER);
 
         JPanel east = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
         east.add(new JLabel(session.host() + ":" + session.port(), SwingConstants.RIGHT));
@@ -203,7 +209,10 @@ public class MainFrame extends JFrame {
         bottom.add(statusScroll, BorderLayout.CENTER);
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        exitButton.addActionListener(e -> dispose());
+        exitButton.addActionListener(e -> {
+            returnToLogin = true;
+            dispose();
+        });
         actions.add(exitButton);
         bottom.add(actions, BorderLayout.EAST);
 

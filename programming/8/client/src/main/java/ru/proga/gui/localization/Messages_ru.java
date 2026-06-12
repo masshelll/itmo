@@ -54,6 +54,7 @@ public class Messages_ru extends ListResourceBundle {
                 {"table.executeScript", "Скрипт"},
                 {"table.script.title", "Выберите файл скрипта"},
                 {"table.script.noFile", "Файл скрипта не выбран."},
+                {"table.script.tooLarge", "Скрипт слишком большой. Уменьшите скрипт или выполняйте команды по частям."},
                 {"table.remove.noSelection", "Сначала выберите строку в таблице."},
                 {"table.history", "История"},
                 {"table.help", "Справка"},

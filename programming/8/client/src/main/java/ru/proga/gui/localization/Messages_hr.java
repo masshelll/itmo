@@ -55,6 +55,7 @@ public class Messages_hr extends ListResourceBundle {
                 {"table.executeScript", "Skripta"},
                 {"table.script.title", "Odaberite datoteku skripte"},
                 {"table.script.noFile", "Datoteka skripte nije odabrana."},
+                {"table.script.tooLarge", "Skripta je prevelika. Smanjite skriptu ili izvršavajte naredbe u dijelovima."},
                 {"table.remove.noSelection", "Najprije odaberite redak u tablici."},
                 {"table.history", "Povijest"},
                 {"table.help", "Pomoć"},
