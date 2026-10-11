@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторная работа</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: #222;
+    }
+
+    .page-header {
+      font-family: cursive;
+      color: rgba(14, 5, 18, 0.63);
+      font-size: 20px;
+      padding: 2%;
+    }
+
+    .page-header p {
+      margin: 1%;
+    }
+
+    .main-content {
+      padding: 2%;
+    }
+
+    .work-area {
+      display: flex;
+      flex-direction: row;
+      gap: 4%;
+    }
+
+    .graph-container {
+      width: 48%;
+    }
+
+    .form-container {
+      width: 48%;
+    }
+
+    @media (max-width: 800px) {
+      .work-area {
+        flex-direction: column;
+      }
+
+      .graph-container,
+      .form-container {
+        width: 100%;
+      }
+
+      canvas {
+        max-width: 100%;
+        height: auto;
+      }
+    }
+
+    .results-container {
+      margin-top: 3%;
+    }
+
+    canvas {
+      border: 1px solid #222;
+    }
+
+    .form-group {
+      margin: 4% 0;
+    }
+
+    .form-group p {
+      margin-bottom: 2%;
+    }
+
+    .form-group label {
+      margin-right: 2%;
+    }
+
+    input[type="radio"] {
+      margin: 1%;
+      cursor: pointer;
+    }
+
+    input[type="text"] {
+      display: block;
+      width: 70%;
+      margin: 2% 0;
+      padding: 2%;
+      border: 1px solid #777;
+      border-radius: 5px;
+    }
+
+    .r-button {
+      margin: 1%;
+      padding: 2% 3%;
+      cursor: pointer;
+    }
+
+    .submit-button {
+      margin-top: 3%;
+      padding: 2% 5%;
+      cursor: pointer;
+    }
+
+    #error-message {
+      color: #7c0505;
+      min-height: 20px;
+      margin: 2% 0;
+    }
+
+    .r-button.selected {
+      background-color: rgba(75, 182, 239, 0.63);
+      font-weight: bold;
+    }
+
+    #results-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    #results-table th,
+    #results-table td {
+      border: 1px solid #777;
+      padding: 1%;
+      text-align: center;
+    }
+
+    #results-table th {
+      background-color: rgba(75, 182, 239, 0.25);
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="page-header">
+    <p>ФИО: Шелестюк Мария Олеговна</p>
+    <p>Группа: Р3217</p>
+    <p>Вариант: 26626</p>
+  </header>
+
+  <main class="main-content">
+
+    <div class="work-area">
+
+      <section class="graph-container">
+        <h2>Координатная область</h2>
+
+        <canvas id="graph" width="400" height="400">
+        </canvas>
+      </section>
+
+      <section class="form-container">
+        <h2>Проверка точки</h2>
+
+        <form id="point-form">
+
+          <div class="form-group">
+            <p>Выберите X:</p>
+
+            <label>
+              <input type="radio" name="x" value="-3">
+              -3
+            </label>
+
+            <label>
+              <input type="radio" name="x" value="-2">
+              -2
+            </label>
+
+            <label>
+              <input type="radio" name="x" value="-1">
+              -1
+            </label>
+
+            <label>
+              <input type="radio" name="x" value="0">
+              0
+            </label>
+
+            <label>
+              <input type="radio" name="x" value="1">
+              1
+            </label>
+
+            <label>
+              <input type="radio" name="x" value="2">
+              2
+            </label>
+
+            <label>
+              <input type="radio" name="x" value="3">
+              3
+            </label>
+
+            <label>
+              <input type="radio" name="x" value="4">
+              4
+            </label>
+
+            <label>
+              <input type="radio" name="x" value="5">
+              5
+            </label>
+          </div>
+
+
+          <div class="form-group">
+            <label for="y">Введите Y:</label>
+
+            <input
+              type="text"
+              id="y"
+              name="y"
+              placeholder="Число от -5 до 5"
+              autocomplete="off"
+            >
+          </div>
+
+
+          <div class="form-group">
+            <p>Выберите R:</p>
+
+            <button type="button" class="r-button" data-r="1">
+              1
+            </button>
+
+            <button type="button" class="r-button" data-r="1.5">
+              1.5
+            </button>
+
+            <button type="button" class="r-button" data-r="2">
+              2
+            </button>
+
+            <button type="button" class="r-button" data-r="2.5">
+              2.5
+            </button>
+
+            <button type="button" class="r-button" data-r="3">
+              3
+            </button>
+          </div>
+
+
+          <div id="error-message"></div>
+
+          <button type="submit" class="submit-button">
+            Проверить
+          </button>
+
+        </form>
+      </section>
+
+    </div>
+
+    <section class="results-container">
+      <h2>Результаты</h2>
+      <table id="results-table">
+        <thead>
+        <tr>
+          <th>X</th>
+          <th>Y</th>
+          <th>R</th>
+          <th>Результат</th>
+          <th>Дата и время</th>
+        </tr>
+        </thead>
+        <tbody id="results-body">
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+
+  <script src="js/script.js"></script>
+
+</body>
+
+</html>

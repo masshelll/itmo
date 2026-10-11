@@ -4,7 +4,48 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef511f9a-578b-4e39-91b0-660feac406d5" name="Changes" comment="" />
+    <list default="true" id="ef511f9a-578b-4e39-91b0-660feac406d5" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/../8/.idea/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/amazonq.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/aws.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/compiler.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/dataSources.local.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/dataSources.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/dataSources/6bbe202b-e6e2-426d-a007-6221e3589856.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/dataSources/6bbe202b-e6e2-426d-a007-6221e3589856/storage_v2/_src_/database/postgres.edMnLQ.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/dataSources/6bbe202b-e6e2-426d-a007-6221e3589856/storage_v2/_src_/database/postgres.edMnLQ/schema/information_schema.FNRwLQ.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/dataSources/6bbe202b-e6e2-426d-a007-6221e3589856/storage_v2/_src_/database/postgres.edMnLQ/schema/pg_catalog.0S1ZNQ.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/dataSources/6bbe202b-e6e2-426d-a007-6221e3589856/storage_v2/_src_/database/postgres.edMnLQ/schema/public.abK9xQ.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/dataSources/d1ea7659-1f61-4688-837e-589c42e7a688.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/dataSources/d1ea7659-1f61-4688-837e-589c42e7a688/storage_v2/_src_/database/studs.ww2LBg.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/dataSources/d1ea7659-1f61-4688-837e-589c42e7a688/storage_v2/_src_/database/studs.ww2LBg/schema/information_schema.FNRwLQ.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/dataSources/d1ea7659-1f61-4688-837e-589c42e7a688/storage_v2/_src_/database/studs.ww2LBg/schema/pg_catalog.0S1ZNQ.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/dataSources/d1ea7659-1f61-4688-837e-589c42e7a688/storage_v2/_src_/database/studs.ww2LBg/schema/public.abK9xQ.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/data_source_mapping.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../8/.idea/data_source_mapping.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/db-forest-config.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/encodings.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/inspectionProfiles/Project_Default.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/jarRepositories.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/misc.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/queries/Query.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/queries/Query_1.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/queries/Query_10.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/queries/Query_11.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/queries/Query_12.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/queries/Query_13.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/queries/Query_14.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/queries/Query_15.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/queries/Query_2.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/queries/Query_3.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/queries/Query_4.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/queries/Query_5.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/queries/Query_6.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/queries/Query_7.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/queries/Query_8.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/queries/Query_9.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/sqldialects.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../8/.idea/sqldialects.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../8/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../8/.idea/vcs.xml" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -19,7 +60,7 @@
     </option>
   </component>
   <component name="Git.Settings">
-    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/../.." />
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="GitHubPullRequestSearchHistory">{
   &quot;lastFilter&quot;: {
@@ -45,48 +86,48 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Application.Main.executor&quot;: &quot;Run&quot;,
-    &quot;Database Script.Query_3.sql.executor&quot;: &quot;Run&quot;,
-    &quot;Database Script.Query_4.sql.executor&quot;: &quot;Run&quot;,
-    &quot;Database Script.Query_5.sql.executor&quot;: &quot;Run&quot;,
-    &quot;JAR Application.labb5.jar.executor&quot;: &quot;Run&quot;,
-    &quot;JAR Application.untitled-1.0-SNAPSHOT-jar-with-dependencies.jar.executor&quot;: &quot;Run&quot;,
-    &quot;JAR Application.untitled-1.0-SNAPSHOT.jar.executor&quot;: &quot;Run&quot;,
-    &quot;Maven.untitled [clean].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.untitled [package].executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;extract.method.default.visibility&quot;: &quot;private&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/ms178/Desktop/itmooo/itmo/programming/5&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;onboarding.tips.debug.path&quot;: &quot;C:/Users/ms178/Desktop/itmooo/itmo/programming/untitled/src/main/java/org/example/Main.java&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.0&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.0&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;editor.preferences.completion&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.Main.executor": "Run",
+    "Database Script.Query_3.sql.executor": "Run",
+    "Database Script.Query_4.sql.executor": "Run",
+    "Database Script.Query_5.sql.executor": "Run",
+    "JAR Application.labb5.jar.executor": "Run",
+    "JAR Application.untitled-1.0-SNAPSHOT-jar-with-dependencies.jar.executor": "Run",
+    "JAR Application.untitled-1.0-SNAPSHOT.jar.executor": "Run",
+    "Maven.untitled [clean].executor": "Run",
+    "Maven.untitled [package].executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "extract.method.default.visibility": "private",
+    "git-widget-placeholder": "master",
+    "ignore.virus.scanning.warn.message": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/Users/ms178/Desktop/itmooo/itmo/programming/5",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "onboarding.tips.debug.path": "C:/Users/ms178/Desktop/itmooo/itmo/programming/untitled/src/main/java/org/example/Main.java",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.0",
+    "project.structure.side.proportion": "0.0",
+    "settings.editor.selected.configurable": "editor.preferences.completion",
+    "vue.rearranger.settings.migration": "true"
   },
-  &quot;keyToStringList&quot;: {
-    &quot;DatabaseDriversLRU&quot;: [
-      &quot;postgresql&quot;
+  "keyToStringList": {
+    "DatabaseDriversLRU": [
+      "postgresql"
     ],
-    &quot;RunConfigurationTargetLRU&quot;: [
-      &quot;6bbe202b-e6e2-426d-a007-6221e3589856&quot;
+    "RunConfigurationTargetLRU": [
+      "6bbe202b-e6e2-426d-a007-6221e3589856"
     ]
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\ms178\Desktop\itmooo\itmo\programming\5" />
@@ -125,20 +166,9 @@
     <recent_temporary>
       <list>
         <item itemvalue="Application.Main" />
-        <item itemvalue="Database Script.Query_7.sql" />
         <item itemvalue="JAR Application.labb5.jar" />
-        <item itemvalue="Database Script.Query_3.sql" />
-        <item itemvalue="Database Script.Query_4.sql" />
       </list>
     </recent_temporary>
-  </component>
-  <component name="SharedIndexes">
-    <attachedChunks>
-      <set>
-        <option value="bundled-jdk-30f59d01ecdd-cffe25b9f5b3-intellij.indexing.shared.core-IU-253.28294.334" />
-        <option value="bundled-js-predefined-d6986cc7102b-c7e53b3be11b-JavaScript-IU-253.28294.334" />
-      </set>
-    </attachedChunks>
   </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
