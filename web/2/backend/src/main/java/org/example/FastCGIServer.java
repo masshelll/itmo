@@ -30,14 +30,21 @@ public class FastCGIServer {
 
     private static void handleRequest(long start) throws Exception {
         String method = System.getProperty("REQUEST_METHOD");
+        String path = System.getProperty("REQUEST_URI", "").split("\\?", 2)[0];
 
-        if ("GET".equals(method)) {
+        if ("/api/check".equals(path) && "GET".equals(method)) {
             sendResponse(200,
                     "{\"history\":[" + String.join(",", history) + "]}");
             return;
         }
 
-        if (!"POST".equals(method)) {
+        if (!"/api/results".equals(path) && !"/api/check".equals(path)) {
+            sendResponse(404,
+                    "{\"error\":\"Маршрут не найден\"}");
+            return;
+        }
+
+        if (!"/api/results".equals(path) || !"POST".equals(method)) {
             sendResponse(405,
                     "{\"error\":\"Метод не поддерживается\"}");
             return;

@@ -225,7 +225,7 @@ form.addEventListener("submit", async function (event) {
   const selectedR = Number(rInput.value);
 
   try {
-    const response = await fetch("/calculate", {
+    const response = await fetch("/api/check", {
       method: "POST",
 
       headers: {
@@ -292,7 +292,7 @@ function showHistory(history) {
 
 async function loadHistory() {
   try {
-    const response = await fetch("/calculate");
+    const response = await fetch("/api/results");
 
     if (!response.ok) {
       throw new Error("Не удалось загрузить историю");
