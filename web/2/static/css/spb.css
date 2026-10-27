@@ -1,0 +1,62 @@
+.mode-navigation {
+    padding: 1% 2%;
+    background-color: #f0f6fa;
+}
+
+.mode-navigation a {
+    display: inline-block;
+    margin-right: 2%;
+    padding: 1% 2%;
+    color: #14527c;
+}
+
+.mode-navigation p {
+    font-weight: bold;
+}
+
+#spb-map {
+    width: 100%;
+    height: 450px;
+    border: 1px solid #777;
+    border-radius: 5px;
+}
+
+#spb-error {
+    color: #7c0505;
+    min-height: 20px;
+    margin: 2% 0;
+}
+
+#spb-loading {
+    color: #14527c;
+}
+
+#spb-results-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#spb-results-table th,
+#spb-results-table td {
+    border: 1px solid #777;
+    padding: 1%;
+    text-align: center;
+}
+
+#spb-results-table th {
+    background-color: rgba(75, 182, 239, 0.25);
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 800px) {
+    #spb-map {
+        height: 350px;
+    }
+
+    #spb-results-table {
+        font-size: 12px;
+    }
+}

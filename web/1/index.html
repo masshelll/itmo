@@ -140,8 +140,15 @@
     <p>Вариант: 26626</p>
   </header>
 
-  <main class="main-content">
+  <nav class="mode-navigation">
+    <a href="./">Основная ЛР №1</a>
+    <a href="?mode=spb">Вода или здание</a>
+    <p id="current-mode"></p>
+  </nav>
 
+
+  <main class="main-content">
+    <div id="normal-mode">
     <div class="work-area">
 
       <section class="graph-container">
@@ -271,10 +278,141 @@
         </tbody>
       </table>
     </section>
+    </div>
+
+    <div id="spb-mode" hidden>
+
+      <h2>Вода или здание — Санкт-Петербург</h2>
+
+      <div class="work-area">
+
+        <section class="graph-container">
+          <h2>Карта Санкт-Петербурга</h2>
+          <div id="spb-map"></div>
+        </section>
+
+        <section class="form-container">
+          <h2>Проверка координат</h2>
+
+          <form id="spb-form" novalidate>
+            <div class="form-group">
+              <label for="latitude">Широта:</label>
+              <input
+                      type="text"
+                      id="latitude"
+                      placeholder="От 59.63 до 60.25"
+                      autocomplete="off"
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="longitude">Долгота:</label>
+              <input
+                      type="text"
+                      id="longitude"
+                      placeholder="От 29.42 до 30.76"
+                      autocomplete="off"
+              >
+            </div>
+
+            <div id="spb-error" role="alert"></div>
+
+            <button
+                    type="submit"
+                    id="spb-submit"
+                    class="submit-button"
+                    disabled
+            >
+              Проверить
+            </button>
+
+            <p id="spb-loading" hidden>
+              Загрузка данных карты...
+            </p>
+          </form>
+        </section>
+
+      </div>
+
+      <section class="results-container">
+        <h2>Результаты проверки</h2>
+
+        <table id="spb-results-table">
+          <thead>
+          <tr>
+            <th>Широта</th>
+            <th>Долгота</th>
+            <th>Результат</th>
+            <th>Дата и время</th>
+            <th>Время, мс</th>
+          </tr>
+          </thead>
+          <tbody id="spb-results-body"></tbody>
+        </table>
+      </section>
+
+    </div>
 
   </main>
 
-  <script src="js/script.js"></script>
+
+  <script>
+    const isSpbMode = new URLSearchParams(
+            window.location.search
+    ).get("mode") === "spb";
+
+    const normalMode = document.getElementById("normal-mode");
+    const spbMode = document.getElementById("spb-mode");
+    const currentMode = document.getElementById("current-mode");
+
+    if (isSpbMode) {
+      normalMode.hidden = true;
+      spbMode.hidden = false;
+
+      currentMode.textContent =
+              "Текущий режим: Вода или здание";
+
+      const css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = "css/spb.css";
+      document.head.appendChild(css);
+
+      const mapCss = document.createElement("link");
+      mapCss.rel = "stylesheet";
+      mapCss.href =
+              "https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css";
+      document.head.appendChild(mapCss);
+
+      const library = document.createElement("script");
+      library.src =
+              "https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js";
+
+      library.onload = function () {
+        const script = document.createElement("script");
+        script.src = "js/spb.js";
+        document.body.appendChild(script);
+      };
+
+      library.onerror = function () {
+        document.getElementById("spb-error").textContent =
+                "Не удалось загрузить библиотеку карты.";
+      };
+
+      document.body.appendChild(library);
+
+    } else {
+      normalMode.hidden = false;
+      spbMode.hidden = true;
+
+      currentMode.textContent =
+              "Текущий режим: Основная ЛР №1";
+
+      const script = document.createElement("script");
+      script.src = "js/script.js";
+      document.body.appendChild(script);
+    }
+  </script>
+
 
 </body>
 

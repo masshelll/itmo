@@ -1,0 +1,22 @@
+services:
+  fcgi:
+    build:
+      context: .
+      dockerfile: dockerfile
+    networks:
+      - backend
+
+  httpd:
+    image: httpd:2.4
+    ports:
+      - "8080:80"
+    volumes:
+      - ./httpd.conf:/usr/local/apache2/conf/httpd.conf:ro
+      - ./static:/var/www:ro
+    depends_on:
+      - fcgi
+    networks:
+      - backend
+
+networks:
+  backend:
