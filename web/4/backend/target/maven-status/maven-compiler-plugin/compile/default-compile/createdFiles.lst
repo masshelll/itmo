@@ -1,0 +1,16 @@
+org\example\controller\PointController.class
+org\example\config\RootConfig.class
+org\example\model\Coordinates.class
+org\example\service\ResultService.class
+org\example\dto\ResultHistory.class
+org\example\service\StatisticsService.class
+org\example\config\WebConfig.class
+org\example\service\RequestValidator.class
+org\example\controller\StatisticsController.class
+org\example\dto\PointForm.class
+org\example\model\Result.class
+org\example\repository\ApplicationResultRepository.class
+org\example\config\WebInitializer.class
+org\example\repository\ResultRepository.class
+org\example\dto\Statistics.class
+org\example\service\AreaChecker.class

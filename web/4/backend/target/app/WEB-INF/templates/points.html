@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Проверка точки</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="panel page-shell">
+<header class="page-header">
+    <p>ФИО: Шелестюк Мария Олеговна</p>
+    <p>Группа: Р3217</p>
+    <p>Вариант: 26626</p>
+    <a th:href="@{/}">Статистика</a>
+</header>
+<div class="work-area">
+    <section class="feature-panel">
+        <h1>Координатная область</h1>
+                <svg id="graph" viewBox="-125 -125 250 250" aria-label="Область проверки точки">
+            <g fill="#369aff">
+                <rect x="-50" y="-100" width="50" height="100"/>
+                <path d="M0 0 V-50 A50 50 0 0 1 50 0 Z"/>
+                <path d="M0 0 H100 L0 50 Z"/>
+            </g>
+            <g stroke="currentColor" fill="none" stroke-width="0.8">
+                <path d="M-120 0 H120 l-5 -3 M120 0 l-5 3 M0 120 V-120 l-3 5 M0 -120 l3 5"/>
+                <path d="M-100 -2 v4 M-50 -2 v4 M50 -2 v4 M100 -2 v4
+                         M-2 -100 h4 M-2 -50 h4 M-2 50 h4 M-2 100 h4"/>
+            </g>
+            <g font-size="8" fill="currentColor">
+                <text x="114" y="-6">X</text><text x="5" y="-114">Y</text>
+                <text x="-106" y="-4">−R</text><text x="-61" y="-4">−R/2</text>
+                <text x="46" y="-4">R/2</text><text x="97" y="-4">R</text>
+                <text x="5" y="-97">R</text><text x="5" y="-47">R/2</text>
+                <text x="5" y="54">−R/2</text><text x="5" y="103">−R</text>
+            </g>
+            <g id="markers"></g>
+        </svg>
+        <form id="graph-form" th:action="@{/points}" method="post" hidden>
+            <input type="hidden" name="source" value="graph">
+            <input type="hidden" name="x">
+            <input type="hidden" name="y">
+            <input type="hidden" name="r">
+        </form>
+    </section>
+    <section class="feature-panel">
+        <h1>Проверка точки</h1>
+        <form id="point-form" th:action="@{/points}" method="post" novalidate>
+            <label>X
+                <input id="x" name="x" type="text" inputmode="decimal" placeholder="От −3 до 5"
+                       th:value="${param.x != null ? param.x[0] : null}" required>
+            </label>
+            <fieldset>
+                <legend>Y · выберите одно или несколько значений</legend>
+                <div class="y-options">
+                    <label th:each="value : ${#numbers.sequence(-4, 4)}">
+                        <input type="checkbox" name="y" th:value="${value}"
+                               th:checked="${param.y != null and #arrays.contains(param.y, value.toString())}">
+                        <span th:text="${value}"></span>
+                    </label>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>Радиус R</legend>
+                <input id="r" type="hidden" name="r" th:value="${session.lastRadius}">
+                <div id="radii">
+                    <button th:each="radius : ${radii}" type="button" th:value="${radius}"
+                            th:text="${#strings.replace(radius.toString(), '.0', '')}"
+                            aria-pressed="false"></button>
+                </div>
+            </fieldset>
+            <div id="error-message" role="alert" th:text="${errorMessage}"></div>
+            <button type="submit">Проверить</button>
+        </form>
+    </section>
+</div>
+<section class="results">
+<h2>Результаты предыдущих проверок</h2>
+<table id="results-table">
+    <thead><tr><th>X</th><th>Y</th><th>R</th><th>Результат</th>
+        <th>Дата и время</th><th>Время, нс</th></tr></thead>
+    <tbody>
+        <tr th:each="result : ${results}"
+            th:attr="data-x=${result.x()},data-y=${result.y()},data-r=${result.r()},data-hit=${result.hit()}">
+            <td th:text="${result.x()}"></td>
+            <td th:text="${result.y()}"></td>
+            <td th:text="${result.r()}"></td>
+            <td th:text="${result.hit() ? 'Попадание' : 'Промах'}"></td>
+            <td th:text="${#temporals.format(result.time(), 'dd.MM.yyyy HH:mm:ss')}"></td>
+            <td th:text="${result.executionTimeNs()}"></td>
+        </tr>
+    </tbody>
+</table>
+</section>
+</main>
+<script th:src="@{/js/form.js}"></script>
+</body>
+</html>
+

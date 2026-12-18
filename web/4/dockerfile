@@ -1,0 +1,9 @@
+FROM maven:3.9-eclipse-temurin-17 AS build
+WORKDIR /app
+COPY backend/pom.xml ./pom.xml
+COPY backend/src/ ./src/
+RUN mvn -q -DskipTests package
+
+FROM quay.io/wildfly/wildfly-ee-10:41.0.1.Final-jdk21
+COPY --from=build /app/target/app.war /opt/jboss/wildfly/standalone/deployments/ROOT.war
+CMD ["/opt/jboss/wildfly/bin/standalone.sh", "-b", "0.0.0.0"]

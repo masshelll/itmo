@@ -1,0 +1,16 @@
+C:\Users\ms178\OneDrive\Рабочий стол\itmo\web\4\backend\src\main\java\org\example\config\RootConfig.java
+C:\Users\ms178\OneDrive\Рабочий стол\itmo\web\4\backend\src\main\java\org\example\config\WebConfig.java
+C:\Users\ms178\OneDrive\Рабочий стол\itmo\web\4\backend\src\main\java\org\example\config\WebInitializer.java
+C:\Users\ms178\OneDrive\Рабочий стол\itmo\web\4\backend\src\main\java\org\example\controller\PointController.java
+C:\Users\ms178\OneDrive\Рабочий стол\itmo\web\4\backend\src\main\java\org\example\controller\StatisticsController.java
+C:\Users\ms178\OneDrive\Рабочий стол\itmo\web\4\backend\src\main\java\org\example\dto\PointForm.java
+C:\Users\ms178\OneDrive\Рабочий стол\itmo\web\4\backend\src\main\java\org\example\dto\ResultHistory.java
+C:\Users\ms178\OneDrive\Рабочий стол\itmo\web\4\backend\src\main\java\org\example\dto\Statistics.java
+C:\Users\ms178\OneDrive\Рабочий стол\itmo\web\4\backend\src\main\java\org\example\model\Coordinates.java
+C:\Users\ms178\OneDrive\Рабочий стол\itmo\web\4\backend\src\main\java\org\example\model\Result.java
+C:\Users\ms178\OneDrive\Рабочий стол\itmo\web\4\backend\src\main\java\org\example\repository\ApplicationResultRepository.java
+C:\Users\ms178\OneDrive\Рабочий стол\itmo\web\4\backend\src\main\java\org\example\repository\ResultRepository.java
+C:\Users\ms178\OneDrive\Рабочий стол\itmo\web\4\backend\src\main\java\org\example\service\AreaChecker.java
+C:\Users\ms178\OneDrive\Рабочий стол\itmo\web\4\backend\src\main\java\org\example\service\RequestValidator.java
+C:\Users\ms178\OneDrive\Рабочий стол\itmo\web\4\backend\src\main\java\org\example\service\ResultService.java
+C:\Users\ms178\OneDrive\Рабочий стол\itmo\web\4\backend\src\main\java\org\example\service\StatisticsService.java

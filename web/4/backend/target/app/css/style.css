@@ -1,0 +1,75 @@
+:root {
+    font-family: Arial, sans-serif;
+    color: #243042;
+    background: #f5f8fb;
+}
+
+body {
+    max-width: 1000px;
+    margin: 24px auto;
+    padding: 0 16px;
+}
+
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    padding-bottom: 18px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #d7e2eb;
+}
+
+.page-header p { margin: 0; }
+
+.work-area {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+}
+
+.panel {
+    padding: 20px;
+    background: white;
+    border: 1px solid #d7e2eb;
+    border-radius: 12px;
+}
+
+.panel h1 { margin-top: 0; }
+
+.feature-panel { min-width: 0; }
+.feature-panel h1 { margin-top: 0; }
+
+form { display: grid; gap: 14px; min-width: 260px; }
+label { display: grid; gap: 6px; }
+input, select, button { font: inherit; padding: 9px; }
+button { cursor: pointer; background: #2176bc; color: white; border: 0; border-radius: 6px; }
+button:hover { background: #185c95; }
+#graph { width: 400px; display: block; cursor: crosshair; }
+#graph-form { display: none; }
+fieldset { min-width: 0; border: 1px solid #d7e2eb; border-radius: 6px; }
+legend { font-size: .92rem; }
+.y-options, #radii { display: flex; flex-wrap: wrap; gap: 8px; }
+.y-options label { justify-items: center; cursor: pointer; min-width: 26px; }
+.y-options input { width: 17px; height: 17px; accent-color: #185c95; }
+#radii button { flex: 1; }
+#radii button[aria-pressed="false"] { background: #e3f2fc; color: #185c95; }
+#radii button:hover { outline: 2px solid #185c95; }
+svg { max-width: 100%; }
+#error-message { color: #b00020; min-height: 1.2em; }
+
+table { border-collapse: collapse; width: 100%; margin-top: 16px; background: white; }
+th, td { border: 1px solid #c4d1dd; padding: 8px; text-align: center; }
+th { background: #e3f2fc; }
+
+.results {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid #d7e2eb;
+}
+.results h2 { margin-top: 0; }
+.back-link { display: inline-block; margin-top: 18px; }
+
+@media (max-width: 700px) {
+    .work-area { grid-template-columns: 1fr; }
+    .results { overflow-x: auto; }
+}

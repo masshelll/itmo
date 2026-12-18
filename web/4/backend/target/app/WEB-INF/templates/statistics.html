@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Статистика проверок</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="panel">
+    <h1>Статистика проверок</h1>
+    <a th:href="@{/points}">Перейти к проверке точки</a>
+    <p>Всего точек: <strong th:text="${statistics.total}"></strong></p>
+    <p>Попаданий: <strong th:text="${statistics.hits}"></strong></p>
+    <p>Промахов: <strong th:text="${statistics.misses()}"></strong></p>
+    <p>Последняя очистка:
+        <span th:text="${statistics.lastClearedAt.isPresent()
+            ? #temporals.format(statistics.lastClearedAt.get(), 'dd.MM.yyyy HH:mm:ss')
+            : 'ещё не выполнялась'}"></span>
+    </p>
+    <button type="button" id="open-clear">Очистить историю</button>
+    <dialog id="confirm-clear" aria-labelledby="clear-title">
+        <h2 id="clear-title">Очистить историю?</h2>
+        <p>Все пользователи потеряют результаты проверок.</p>
+        <form method="post" th:action="@{/clear}">
+            <button type="button" id="cancel-clear" autofocus>Отмена</button>
+            <button type="submit">Удалить все точки</button>
+        </form>
+    </dialog>
+</main>
+<script>
+    const dialog = document.getElementById("confirm-clear");
+    document.getElementById("open-clear").onclick = () => dialog.showModal();
+    document.getElementById("cancel-clear").onclick = () => dialog.close();
+</script>
+</body>
+</html>
